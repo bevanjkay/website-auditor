@@ -178,7 +178,9 @@ async function getSpellChecker(language: TypoLanguage): Promise<SpellChecker> {
 }
 
 function dedupeUrls(urls: string[]): string[] {
-  return [...new Set(urls)];
+  return [
+    ...new Set(urls),
+  ];
 }
 
 export function isCheckableLinkTarget(candidate: string): boolean {
@@ -203,11 +205,19 @@ export function looksLikeFileUrl(candidate: string): boolean {
   }
 }
 
-const trackedResourceTypes = new Set(["image", "stylesheet", "script", "font", "media"]);
+const trackedResourceTypes = new Set([
+  "image",
+  "stylesheet",
+  "script",
+  "font",
+  "media",
+]);
 
 class NonHtmlResourceError extends Error {
   constructor(readonly url: string, readonly contentType: string | null) {
-    super(`${url} is not an HTML page${contentType ? ` (${contentType})` : ""}.`);
+    super(`${url} is not an HTML page${contentType
+      ? ` (${contentType})`
+      : ""}.`);
   }
 }
 
@@ -340,7 +350,9 @@ function arrayFromXmlNode(value: unknown): Array<Record<string, unknown>> {
     return value as Array<Record<string, unknown>>;
   }
 
-  return value ? [value as Record<string, unknown>] : [];
+  return value
+    ? [value as Record<string, unknown>]
+    : [];
 }
 
 export function parseSitemapXml(xml: string): { urls: string[]; sitemapIndexes: string[] } {
@@ -350,11 +362,15 @@ export function parseSitemapXml(xml: string): { urls: string[]; sitemapIndexes: 
   };
 
   const urls = arrayFromXmlNode(parsed.urlset?.url)
-    .map(entry => typeof entry.loc === "string" ? entry.loc : null)
+    .map(entry => typeof entry.loc === "string"
+      ? entry.loc
+      : null)
     .filter((entry): entry is string => Boolean(entry));
 
   const sitemapIndexes = arrayFromXmlNode(parsed.sitemapindex?.sitemap)
-    .map(entry => typeof entry.loc === "string" ? entry.loc : null)
+    .map(entry => typeof entry.loc === "string"
+      ? entry.loc
+      : null)
     .filter((entry): entry is string => Boolean(entry));
 
   return {
@@ -435,7 +451,9 @@ async function expandSitemapUrls(
     catch (error) {
       await emit(events, "warning", "Sitemap fetch failed", {
         sitemapUrl,
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: error instanceof Error
+          ? error.message
+          : "Unknown error",
       }, onEvent);
     }
   }
@@ -493,7 +511,9 @@ async function discoverFallbackUrls(
   catch (error) {
     await emit(events, "warning", "Homepage fallback discovery failed", {
       baseUrl,
-      error: error instanceof Error ? error.message : "Unknown error",
+      error: error instanceof Error
+        ? error.message
+        : "Unknown error",
     }, onEvent);
     return [baseUrl];
   }
@@ -534,7 +554,9 @@ export async function discoverAuditCandidates(
     seen.add(normalizedBase);
     entries.push({
       url: normalizedBase,
-      source: sitemapUrls.includes(normalizedBase) ? "sitemap" : "fallback",
+      source: sitemapUrls.includes(normalizedBase)
+        ? "sitemap"
+        : "fallback",
     });
   }
 
@@ -734,7 +756,9 @@ export function buildAllowSuggestions(preview: DiscoveryPreview): AllowSuggestio
     }
   }
 
-  return [...suggestions.values()]
+  return [
+    ...suggestions.values(),
+  ]
     .filter(suggestion => suggestion.matchedCount >= 2)
     .sort((left, right) => right.matchedCount - left.matchedCount || left.pattern.localeCompare(right.pattern))
     .slice(0, 8);
@@ -772,7 +796,12 @@ async function runLighthouseAudit(url: string): Promise<LighthouseSummary["resul
       port: chrome.port,
       output: "json",
       logLevel: "error",
-      onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
+      onlyCategories: [
+        "performance",
+        "accessibility",
+        "best-practices",
+        "seo",
+      ],
     });
     const lhr = runnerResult?.lhr;
 
@@ -782,11 +811,15 @@ async function runLighthouseAudit(url: string): Promise<LighthouseSummary["resul
 
     const categoryScore = (name: "performance" | "accessibility" | "best-practices" | "seo") => {
       const score = lhr.categories[name]?.score;
-      return typeof score === "number" ? Math.round(score * 100) : null;
+      return typeof score === "number"
+        ? Math.round(score * 100)
+        : null;
     };
     const metricValue = (name: "first-contentful-paint" | "largest-contentful-paint" | "total-blocking-time" | "cumulative-layout-shift" | "speed-index") => {
       const value = lhr.audits[name]?.numericValue;
-      return typeof value === "number" ? value : null;
+      return typeof value === "number"
+        ? value
+        : null;
     };
 
     return {
@@ -822,7 +855,12 @@ export function extractLighthouseFindings(lhr: {
     auditRefs?: Array<{ id?: string }>;
   }>;
 }): NonNullable<LighthouseResult["findings"]> {
-  const categoryOrder = ["performance", "accessibility", "best-practices", "seo"] as const;
+  const categoryOrder = [
+    "performance",
+    "accessibility",
+    "best-practices",
+    "seo",
+  ] as const;
   const findings: NonNullable<LighthouseResult["findings"]> = [];
   const seen = new Set<string>();
 
@@ -845,7 +883,9 @@ export function extractLighthouseFindings(lhr: {
         continue;
       }
 
-      const score = typeof audit.score === "number" ? Math.round(audit.score * 100) : null;
+      const score = typeof audit.score === "number"
+        ? Math.round(audit.score * 100)
+        : null;
       if (score !== null && score >= 100) {
         continue;
       }
@@ -908,11 +948,21 @@ function maybeExtractNodeTarget(value: unknown): LighthouseFindingTarget | null 
 
   return {
     kind: "node",
-    selector: typeof node.selector === "string" ? node.selector : null,
-    snippet: typeof node.snippet === "string" ? node.snippet : null,
-    nodeLabel: typeof node.nodeLabel === "string" ? node.nodeLabel : null,
-    path: typeof node.path === "string" ? node.path : null,
-    explanation: typeof node.explanation === "string" ? node.explanation : null,
+    selector: typeof node.selector === "string"
+      ? node.selector
+      : null,
+    snippet: typeof node.snippet === "string"
+      ? node.snippet
+      : null,
+    nodeLabel: typeof node.nodeLabel === "string"
+      ? node.nodeLabel
+      : null,
+    path: typeof node.path === "string"
+      ? node.path
+      : null,
+    explanation: typeof node.explanation === "string"
+      ? node.explanation
+      : null,
   };
 }
 
@@ -939,11 +989,21 @@ function maybeExtractSourceTarget(value: unknown): LighthouseFindingTarget | nul
   return {
     kind: "source-location",
     url: source.url,
-    line: typeof source.line === "number" ? source.line + 1 : null,
-    column: typeof source.column === "number" ? source.column + 1 : null,
-    originalFile: typeof source.original?.file === "string" ? source.original.file : null,
-    originalLine: typeof source.original?.line === "number" ? source.original.line + 1 : null,
-    originalColumn: typeof source.original?.column === "number" ? source.original.column + 1 : null,
+    line: typeof source.line === "number"
+      ? source.line + 1
+      : null,
+    column: typeof source.column === "number"
+      ? source.column + 1
+      : null,
+    originalFile: typeof source.original?.file === "string"
+      ? source.original.file
+      : null,
+    originalLine: typeof source.original?.line === "number"
+      ? source.original.line + 1
+      : null,
+    originalColumn: typeof source.original?.column === "number"
+      ? source.original.column + 1
+      : null,
   };
 }
 
@@ -1028,17 +1088,33 @@ function buildAuditSummaryText(input: {
   lighthouse?: LighthouseSummary;
 }) {
   const parts = [
-    `Crawled ${input.pageCount} page${input.pageCount === 1 ? "" : "s"}`,
+    `Crawled ${input.pageCount} page${input.pageCount === 1
+      ? ""
+      : "s"}`,
     input.crawledFromSitemap > 0
       ? `${input.crawledFromSitemap} from sitemap discovery`
       : "using homepage fallback discovery",
-    `and found ${input.issueCount} issue${input.issueCount === 1 ? "" : "s"}`,
+    `and found ${input.issueCount} issue${input.issueCount === 1
+      ? ""
+      : "s"}`,
   ];
 
   const categories = [
-    input.brokenLinkCount > 0 ? `${input.brokenLinkCount} broken link${input.brokenLinkCount === 1 ? "" : "s"}` : null,
-    input.typoCount > 0 ? `${input.typoCount} typo warning${input.typoCount === 1 ? "" : "s"}` : null,
-    input.seoIssueCount > 0 ? `${input.seoIssueCount} SEO issue${input.seoIssueCount === 1 ? "" : "s"}` : null,
+    input.brokenLinkCount > 0
+      ? `${input.brokenLinkCount} broken link${input.brokenLinkCount === 1
+        ? ""
+        : "s"}`
+      : null,
+    input.typoCount > 0
+      ? `${input.typoCount} typo warning${input.typoCount === 1
+        ? ""
+        : "s"}`
+      : null,
+    input.seoIssueCount > 0
+      ? `${input.seoIssueCount} SEO issue${input.seoIssueCount === 1
+        ? ""
+        : "s"}`
+      : null,
   ].filter(Boolean);
 
   let summary = `${parts.join(" ")}.`;
@@ -1077,7 +1153,9 @@ function normalizeTypoAllowlist(words: string[]): Set<string> {
 }
 
 function extractTypoMatches(issue: AuditIssueRecord): TypoMatch[] {
-  const rawWords = Array.isArray(issue.evidence?.words) ? issue.evidence.words : [];
+  const rawWords = Array.isArray(issue.evidence?.words)
+    ? issue.evidence.words
+    : [];
 
   return rawWords
     .map((entry) => {
@@ -1127,7 +1205,9 @@ function filterTypoIssuesByAllowlist(issues: AuditIssueRecord[], allowlist: stri
     const matches = extractTypoMatches(issue)
       .filter(match => !allowlistSet.has(match.word.toLowerCase()));
     const rebuilt = rebuildTypoIssue(issue, matches);
-    return rebuilt ? [rebuilt] : [];
+    return rebuilt
+      ? [rebuilt]
+      : [];
   });
 }
 
@@ -1137,9 +1217,14 @@ export async function detectTypos(
   allowlist: string[] = [],
 ): Promise<TypoMatch[]> {
   const spell = await getSpellChecker(language);
-  const uniqueWords = [...new Map(tokenize(text)
-    .map(word => [word.toLowerCase(), word] as const))
-    .values()];
+  const uniqueWords = [
+    ...new Map(tokenize(text)
+      .map(word => [
+        word.toLowerCase(),
+        word,
+      ] as const))
+      .values(),
+  ];
   const localAllowlist = new Set(allowlist.map(word => word.toLowerCase()));
 
   return uniqueWords.flatMap((word) => {
@@ -1161,10 +1246,12 @@ export async function detectTypos(
       return [];
     }
 
-    return [{
-      word,
-      suggestions: spell.suggest(word).slice(0, 5),
-    }];
+    return [
+      {
+        word,
+        suggestions: spell.suggest(word).slice(0, 5),
+      },
+    ];
   });
 }
 
@@ -1203,7 +1290,9 @@ export async function recheckTemporaryFailures(
       return null;
     }
     failingHosts.add(host);
-    return status === null ? resource : { ...resource, status };
+    return status === null
+      ? resource
+      : { ...resource, status };
   })));
 
   return rechecked.filter((resource): resource is FailedResource => resource !== null);
@@ -1220,14 +1309,25 @@ async function extractPage(url: string, timeout: number): Promise<ExtractedPage>
     page.on("response", (resourceResponse) => {
       const type = resourceResponse.request().resourceType();
       if (trackedResourceTypes.has(type) && resourceResponse.status() >= 400) {
-        failedResources.set(resourceResponse.url(), { url: resourceResponse.url(), status: resourceResponse.status(), type });
+        failedResources.set(resourceResponse.url(), {
+          url: resourceResponse.url(),
+          status: resourceResponse.status(),
+          type,
+        });
       }
     });
     page.on("requestfailed", (request) => {
       const type = request.resourceType();
       const errorText = request.failure()?.errorText ?? "";
       if (trackedResourceTypes.has(type) && !request.url().startsWith("data:") && !/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(errorText)) {
-        failedResources.set(request.url(), { url: request.url(), status: null, type, ...(errorText ? { error: errorText } : {}) });
+        failedResources.set(request.url(), {
+          url: request.url(),
+          status: null,
+          type,
+          ...(errorText
+            ? { error: errorText }
+            : {}),
+        });
       }
     });
     page.on("pageerror", (error) => {
@@ -1269,10 +1369,14 @@ async function extractPage(url: string, timeout: number): Promise<ExtractedPage>
         text: anchor.textContent?.trim() || null,
         nofollow: (anchor.getAttribute("rel") ?? "").toLowerCase().includes("nofollow"),
       }));
-      const imageSourcesMissingAlt = [...document.querySelectorAll("img[src]")]
+      const imageSourcesMissingAlt = [
+        ...document.querySelectorAll("img[src]"),
+      ]
         .filter(image => !(image.getAttribute("alt") ?? "").trim())
         .map(image => image.getAttribute("src") ?? "");
-      const imageSourcesMissingDimensions = [...document.querySelectorAll("img[src]")]
+      const imageSourcesMissingDimensions = [
+        ...document.querySelectorAll("img[src]"),
+      ]
         .filter(image => !(image.getAttribute("width") ?? "").trim() || !(image.getAttribute("height") ?? "").trim())
         .map(image => image.getAttribute("src") ?? "");
       const ogTitle = document.querySelector("meta[property=\"og:title\"]")?.getAttribute("content")?.trim() || null;
@@ -1284,9 +1388,11 @@ async function extractPage(url: string, timeout: number): Promise<ExtractedPage>
         document.querySelectorAll("h1, h2, h3, h4, h5, h6"),
         heading => Number(heading.tagName.slice(1)),
       );
-      const insecureResources = [...document.querySelectorAll(
-        "img[src], script[src], iframe[src], source[src], video[src], audio[src], link[href]",
-      )]
+      const insecureResources = [
+        ...document.querySelectorAll(
+          "img[src], script[src], iframe[src], source[src], video[src], audio[src], link[href]",
+        ),
+      ]
         .map(element => element.getAttribute("src") ?? element.getAttribute("href") ?? "")
         .filter(resourceUrl => /^http:\/\//i.test(resourceUrl));
       const measurementRoot = document.createElement("div");
@@ -1328,8 +1434,14 @@ async function extractPage(url: string, timeout: number): Promise<ExtractedPage>
       };
     });
 
-    const settledResources = await recheckTemporaryFailures([...failedResources.values()], async (resourceUrl) => {
-      const recheck = await context.request.get(resourceUrl, { timeout: Math.min(timeout, 5_000), maxRedirects: 5, failOnStatusCode: false });
+    const settledResources = await recheckTemporaryFailures([
+      ...failedResources.values(),
+    ], async (resourceUrl) => {
+      const recheck = await context.request.get(resourceUrl, {
+        timeout: Math.min(timeout, 5_000),
+        maxRedirects: 5,
+        failOnStatusCode: false,
+      });
       return recheck.status();
     });
 
@@ -1720,7 +1832,9 @@ export function buildPageIssues(pageUrl: string, extracted: ExtractedPage, typoM
       code: "js_error",
       severity: "warning",
       title: "JavaScript errors",
-      message: `Uncaught error: ${extracted.scriptErrors[0]}${extracted.scriptErrors.length > 1 ? ` (and ${extracted.scriptErrors.length - 1} more)` : ""}`,
+      message: `Uncaught error: ${extracted.scriptErrors[0]}${extracted.scriptErrors.length > 1
+        ? ` (and ${extracted.scriptErrors.length - 1} more)`
+        : ""}`,
       evidence: {
         errors: extracted.scriptErrors,
       },
@@ -1751,10 +1865,20 @@ export function buildDuplicateContentIssues(pages: AuditPageRecord[]): AuditIssu
 
   for (const page of pages) {
     if (page.title) {
-      titleMap.set(page.title, [...new Set([...(titleMap.get(page.title) ?? []), page.url])]);
+      titleMap.set(page.title, [
+        ...new Set([
+          ...(titleMap.get(page.title) ?? []),
+          page.url,
+        ]),
+      ]);
     }
     if (page.metaDescription) {
-      descriptionMap.set(page.metaDescription, [...new Set([...(descriptionMap.get(page.metaDescription) ?? []), page.url])]);
+      descriptionMap.set(page.metaDescription, [
+        ...new Set([
+          ...(descriptionMap.get(page.metaDescription) ?? []),
+          page.url,
+        ]),
+      ]);
     }
   }
 
@@ -1978,7 +2102,9 @@ async function analysePage(
   return {
     page: {
       url: pageUrl,
-      canonicalUrl: extracted.canonicalUrl ? new URL(extracted.canonicalUrl, pageUrl).toString() : null,
+      canonicalUrl: extracted.canonicalUrl
+        ? new URL(extracted.canonicalUrl, pageUrl).toString()
+        : null,
       httpStatus: extracted.httpStatus,
       depth: item.depth,
       fromSitemap: item.fromSitemap,
@@ -2006,7 +2132,9 @@ function markBrokenLinkIssues(links: AuditLinkRecord[]): AuditIssueRecord[] {
       pageUrl: link.sourceUrl,
       category: "broken_link" as const,
       code: "broken_link",
-      severity: link.targetType === "internal" || link.targetType === "canonical" ? "error" : "warning",
+      severity: link.targetType === "internal" || link.targetType === "canonical"
+        ? "error"
+        : "warning",
       title: "Broken link detected",
       message: `${link.targetUrl} returned ${link.httpStatus ?? "no response"}.`,
       evidence: {
@@ -2029,17 +2157,31 @@ export function buildRedirectIssues(links: AuditLinkRecord[], redirects: Map<str
     byPage.set(link.sourceUrl, entries);
   }
 
-  return [...byPage.entries()].map(([pageUrl, entries]) => {
-    const list = [...entries.entries()].map(([from, entry]) => ({ from, ...entry }));
-    const examples = list.slice(0, 3).map(entry => `${entry.from} → ${entry.to} (${entry.status}${entry.hops > 1 ? `, ${entry.hops} hops` : ""})`).join("; ");
+  return [
+    ...byPage.entries(),
+  ].map(([pageUrl, entries]) => {
+    const list = [
+      ...entries.entries(),
+    ].map(([from, entry]) => ({ from, ...entry }));
+    const examples = list.slice(0, 3).map(entry => `${entry.from} → ${entry.to} (${entry.status}${entry.hops > 1
+      ? `, ${entry.hops} hops`
+      : ""})`).join("; ");
     return {
       pageUrl,
       category: "crawl" as const,
       code: "internal_link_redirects",
-      severity: list.some(entry => entry.hops > 1) ? "warning" as const : "info" as const,
+      severity: list.some(entry => entry.hops > 1)
+        ? "warning" as const
+        : "info" as const,
       title: "Links to redirected URLs",
-      message: `${list.length === 1 ? "1 link points to a URL that redirects" : `${list.length} links point to URLs that redirect`}: ${examples}${list.length > 3 ? "; …" : ""}. Link to the final URL instead.`,
-      evidence: { redirects: list.slice(0, 20) },
+      message: `${list.length === 1
+        ? "1 link points to a URL that redirects"
+        : `${list.length} links point to URLs that redirect`}: ${examples}${list.length > 3
+        ? "; …"
+        : ""}. Link to the final URL instead.`,
+      evidence: {
+        redirects: list.slice(0, 20),
+      },
     };
   });
 }
@@ -2121,10 +2263,18 @@ export function findFaviconHref(html: string, baseUrl: string): string | null {
 
 function certificateExpiry(host: string): Promise<Date | null> {
   return new Promise((resolve) => {
-    const socket = connectTls({ host, port: 443, servername: host, rejectUnauthorized: false, timeout: 10000 }, () => {
+    const socket = connectTls({
+      host,
+      port: 443,
+      servername: host,
+      rejectUnauthorized: false,
+      timeout: 10000,
+    }, () => {
       const validTo = socket.getPeerCertificate()?.valid_to;
       socket.end();
-      resolve(validTo ? new Date(validTo) : null);
+      resolve(validTo
+        ? new Date(validTo)
+        : null);
     });
     socket.on("error", () => resolve(null));
     socket.on("timeout", () => {
@@ -2147,12 +2297,21 @@ async function checkSiteHealth(baseUrl: string, fetchImpl: FetchLike): Promise<A
         issues.push({
           category: "health",
           code: "ssl_certificate_expiring",
-          severity: daysLeft <= 7 ? "error" : "warning",
-          title: daysLeft < 0 ? "SSL certificate has expired" : "SSL certificate expires soon",
+          severity: daysLeft <= 7
+            ? "error"
+            : "warning",
+          title: daysLeft < 0
+            ? "SSL certificate has expired"
+            : "SSL certificate expires soon",
           message: daysLeft < 0
             ? `The certificate for ${base.hostname} expired on ${expires.toISOString().slice(0, 10)}, so browsers show a security warning.`
-            : `The certificate for ${base.hostname} expires on ${expires.toISOString().slice(0, 10)}, in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}. Check that automatic renewal is working.`,
-          evidence: { expires: expires.toISOString(), daysLeft },
+            : `The certificate for ${base.hostname} expires on ${expires.toISOString().slice(0, 10)}, in ${daysLeft} ${daysLeft === 1
+              ? "day"
+              : "days"}. Check that automatic renewal is working.`,
+          evidence: {
+            expires: expires.toISOString(),
+            daysLeft,
+          },
         });
       }
     }
@@ -2166,7 +2325,9 @@ async function checkSiteHealth(baseUrl: string, fetchImpl: FetchLike): Promise<A
           code: "http_not_redirected",
           severity: "warning",
           title: "HTTP does not redirect to HTTPS",
-          message: `http://${base.host}/ ${plain.status < 300 ? "loads without redirecting" : `redirects to ${location || "an unknown location"}`} instead of sending visitors to HTTPS.`,
+          message: `http://${base.host}/ ${plain.status < 300
+            ? "loads without redirecting"
+            : `redirects to ${location || "an unknown location"}`} instead of sending visitors to HTTPS.`,
         });
       }
     }
@@ -2280,11 +2441,15 @@ export async function runAudit(
   let checkedLinks = 0;
 
   async function getCurrentTypoAllowlist() {
-    return options.getTypoAllowlist ? await options.getTypoAllowlist() : [];
+    return options.getTypoAllowlist
+      ? await options.getTypoAllowlist()
+      : [];
   }
 
   async function getCurrentLinkIgnores() {
-    return options.getLinkIgnores ? await options.getLinkIgnores() : [];
+    return options.getLinkIgnores
+      ? await options.getLinkIgnores()
+      : [];
   }
 
   async function buildCancelledResult(stage: AuditProgress["stage"], currentUrl?: string): Promise<AuditEngineResult> {
@@ -2412,11 +2577,15 @@ export async function runAudit(
           code: "page_render_failed",
           severity: "error",
           title: "Page render failed",
-          message: error instanceof Error ? error.message : "Unknown rendering error",
+          message: error instanceof Error
+            ? error.message
+            : "Unknown rendering error",
         });
         await emit(events, "error", "Page render failed", {
           url: item.url,
-          error: error instanceof Error ? error.message : "Unknown error",
+          error: error instanceof Error
+            ? error.message
+            : "Unknown error",
         }, options.onEvent);
         return null;
       }
@@ -2556,7 +2725,9 @@ export async function runAudit(
       catch (error) {
         await emit(events, "warning", "Lighthouse audit failed", {
           target,
-          error: error instanceof Error ? error.message : "Unknown error",
+          error: error instanceof Error
+            ? error.message
+            : "Unknown error",
         }, options.onEvent);
       }
     }

@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "List issues",
     description: "Returns `{ issues }`.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

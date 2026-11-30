@@ -27,12 +27,26 @@ const emit = defineEmits<{
 }>();
 
 const primary = [
-  { key: "error", label: "Errors", noun: "error", dot: "dot-error", countClass: "count-error" },
-  { key: "warning", label: "Warnings", noun: "warning", dot: "dot-warning", countClass: "count-warning" },
+  {
+    key: "error",
+    label: "Errors",
+    noun: "error",
+    dot: "dot-error",
+    countClass: "count-error",
+  },
+  {
+    key: "warning",
+    label: "Warnings",
+    noun: "warning",
+    dot: "dot-warning",
+    countClass: "count-warning",
+  },
 ] as const;
 
 function delta(key: keyof SeverityCounts) {
-  return props.previousCounts ? props.counts[key] - props.previousCounts[key] : null;
+  return props.previousCounts
+    ? props.counts[key] - props.previousCounts[key]
+    : null;
 }
 </script>
 

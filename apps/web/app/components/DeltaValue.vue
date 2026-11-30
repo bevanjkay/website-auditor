@@ -10,7 +10,9 @@ const tone = computed(() => {
   if (props.value === null || props.value === 0) {
     return "same";
   }
-  return props.value > 0 ? "worse" : "better";
+  return props.value > 0
+    ? "worse"
+    : "better";
 });
 
 const text = computed(() => {
@@ -20,7 +22,9 @@ const text = computed(() => {
   if (props.value === 0) {
     return "No change";
   }
-  return `${props.value > 0 ? "+" : "−"}${Math.abs(props.value).toLocaleString()}`;
+  return `${props.value > 0
+    ? "+"
+    : "−"}${Math.abs(props.value).toLocaleString()}`;
 });
 
 const description = computed(() => {
@@ -31,7 +35,11 @@ const description = computed(() => {
     return "No change since the previous audit";
   }
   const count = Math.abs(props.value);
-  return `${count.toLocaleString()} ${count === 1 ? props.noun : `${props.noun}s`} ${props.value > 0 ? "more" : "fewer"} than the previous audit`;
+  return `${count.toLocaleString()} ${count === 1
+    ? props.noun
+    : `${props.noun}s`} ${props.value > 0
+    ? "more"
+    : "fewer"} than the previous audit`;
 });
 </script>
 

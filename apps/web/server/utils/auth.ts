@@ -23,13 +23,18 @@ type RequestAuth
     | { kind: "token"; user: SessionUser; scopes: ApiTokenScope[] };
 
 async function resolveApiToken(token: string) {
-  const record = isApiTokenFormat(token) ? await getApiTokenUser(hashApiToken(token)) : null;
+  const record = isApiTokenFormat(token)
+    ? await getApiTokenUser(hashApiToken(token))
+    : null;
   if (!record) {
     return null;
   }
 
   const allowedScopes = apiTokenScopesForRole(record.user.role);
-  return { user: record.user, scopes: record.scopes.filter(scope => allowedScopes.includes(scope)) };
+  return {
+    user: record.user,
+    scopes: record.scopes.filter(scope => allowedScopes.includes(scope)),
+  };
 }
 
 // A bearer token never falls back to the session cookie, so a bad token fails rather than riding a browser
@@ -74,7 +79,9 @@ export async function requireUser(event: Parameters<typeof getCookie>[0], scope:
 
 export async function requireApiToken(event: Parameters<typeof getCookie>[0]) {
   const token = parseBearerToken(getHeader(event, "authorization"));
-  const record = token ? await resolveApiToken(token) : null;
+  const record = token
+    ? await resolveApiToken(token)
+    : null;
 
   if (!token || !record) {
     setResponseHeader(event, "www-authenticate", "Bearer");

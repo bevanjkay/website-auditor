@@ -37,7 +37,9 @@ export default defineEventHandler(async (event) => {
     prefix,
     tokenHash,
     scopes: body.scopes,
-    expiresAt: body.expiresInDays === null ? null : new Date(Date.now() + body.expiresInDays * dayMs),
+    expiresAt: body.expiresInDays === null
+      ? null
+      : new Date(Date.now() + body.expiresInDays * dayMs),
   });
 
   return { token, apiToken };

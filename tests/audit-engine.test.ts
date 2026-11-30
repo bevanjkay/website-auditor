@@ -283,10 +283,14 @@ describe("audit-engine helpers", () => {
     const findings = extractLighthouseFindings({
       categories: {
         performance: {
-          auditRefs: [{ id: "largest-contentful-paint" }],
+          auditRefs: [
+            { id: "largest-contentful-paint" },
+          ],
         },
         seo: {
-          auditRefs: [{ id: "document-title" }],
+          auditRefs: [
+            { id: "document-title" },
+          ],
         },
       },
       audits: {
@@ -384,7 +388,9 @@ describe("buildPageIssues content checks", () => {
   });
 
   it("flags overly long and overly short titles", () => {
-    expect(codesFor(makeExtractedPage({ title: "x".repeat(61) }))).toContain("long_title");
+    expect(codesFor(makeExtractedPage({
+      title: "x".repeat(61),
+    }))).toContain("long_title");
     expect(codesFor(makeExtractedPage({ title: "Hi" }))).toContain("short_title");
   });
 
@@ -402,7 +408,10 @@ describe("buildPageIssues content checks", () => {
   });
 
   it("flags an H1 that duplicates the title", () => {
-    expect(codesFor(makeExtractedPage({ title: "Same Heading", h1s: ["same heading"] }))).toContain("h1_matches_title");
+    expect(codesFor(makeExtractedPage({
+      title: "Same Heading",
+      h1s: ["same heading"],
+    }))).toContain("h1_matches_title");
   });
 
   it("flags missing viewport and incomplete social meta", () => {
@@ -411,17 +420,27 @@ describe("buildPageIssues content checks", () => {
   });
 
   it("flags skipped heading levels", () => {
-    expect(codesFor(makeExtractedPage({ headingLevels: [1, 3] }))).toContain("heading_hierarchy_skip");
-    expect(codesFor(makeExtractedPage({ headingLevels: [1, 2, 3] }))).not.toContain("heading_hierarchy_skip");
+    expect(codesFor(makeExtractedPage({
+      headingLevels: [1, 3],
+    }))).toContain("heading_hierarchy_skip");
+    expect(codesFor(makeExtractedPage({
+      headingLevels: [1, 2, 3],
+    }))).not.toContain("heading_hierarchy_skip");
   });
 
   it("flags images missing dimensions", () => {
-    expect(codesFor(makeExtractedPage({ imageSourcesMissingDimensions: ["/a.png"] }))).toContain("images_missing_dimensions");
+    expect(codesFor(makeExtractedPage({
+      imageSourcesMissingDimensions: ["/a.png"],
+    }))).toContain("images_missing_dimensions");
   });
 
   it("flags mixed content only on https pages", () => {
-    expect(codesFor(makeExtractedPage({ insecureResources: ["http://cdn.example.com/a.js"] }))).toContain("mixed_content");
-    expect(buildPageIssues("http://example.com/page", makeExtractedPage({ insecureResources: ["http://cdn.example.com/a.js"] }), [])
+    expect(codesFor(makeExtractedPage({
+      insecureResources: ["http://cdn.example.com/a.js"],
+    }))).toContain("mixed_content");
+    expect(buildPageIssues("http://example.com/page", makeExtractedPage({
+      insecureResources: ["http://cdn.example.com/a.js"],
+    }), [])
       .map(issue => issue.code)).not.toContain("mixed_content");
   });
 });
@@ -458,14 +477,18 @@ describe("resource and script checks", () => {
 
   it("treats third-party failures alone as a warning", () => {
     const issues = buildPageIssues(pageUrl, makeExtractedPage({
-      failedResources: [{ url: "https://cdn.other.test/widget.js", status: 500, type: "script" }],
+      failedResources: [
+        { url: "https://cdn.other.test/widget.js", status: 500, type: "script" },
+      ],
     }), []);
 
     expect(issues.find(entry => entry.code === "broken_resource")?.severity).toBe("warning");
   });
 
   it("reports uncaught JavaScript errors", () => {
-    const issues = buildPageIssues(pageUrl, makeExtractedPage({ scriptErrors: ["TypeError: x is undefined"] }), []);
+    const issues = buildPageIssues(pageUrl, makeExtractedPage({
+      scriptErrors: ["TypeError: x is undefined"],
+    }), []);
 
     expect(issues.find(entry => entry.code === "js_error")?.message).toContain("TypeError: x is undefined");
   });
@@ -496,14 +519,37 @@ describe("site health checks", () => {
 });
 
 describe("redirect and sitemap checks", () => {
-  const link = (sourceUrl: string, targetUrl: string) => ({ sourceUrl, targetUrl, targetType: "internal" as const, httpStatus: 200, isBroken: false, anchorText: null, nofollow: false });
+  const link = (sourceUrl: string, targetUrl: string) => ({
+    sourceUrl,
+    targetUrl,
+    targetType: "internal" as const,
+    httpStatus: 200,
+    isBroken: false,
+    anchorText: null,
+    nofollow: false,
+  });
 
   it("groups internal links to redirects by page and flags chains", () => {
     const issues = buildRedirectIssues(
-      [link("https://example.com/", "https://example.com/old"), link("https://example.com/", "https://example.com/older"), link("https://example.com/about", "https://example.com/fine")],
+      [
+        link("https://example.com/", "https://example.com/old"),
+        link("https://example.com/", "https://example.com/older"),
+        link("https://example.com/about", "https://example.com/fine"),
+      ],
       new Map([
-        ["https://example.com/old", [{ url: "https://example.com/new", status: 301 }]],
-        ["https://example.com/older", [{ url: "https://example.com/old", status: 301 }, { url: "https://example.com/new", status: 301 }]],
+        [
+          "https://example.com/old",
+          [
+            { url: "https://example.com/new", status: 301 },
+          ],
+        ],
+        [
+          "https://example.com/older",
+          [
+            { url: "https://example.com/old", status: 301 },
+            { url: "https://example.com/new", status: 301 },
+          ],
+        ],
       ]),
     );
 
@@ -514,10 +560,28 @@ describe("redirect and sitemap checks", () => {
   });
 
   it("finds sitemap pages that no crawled page links to", () => {
-    const page = (url: string) => ({ url, canonicalUrl: null, httpStatus: 200, depth: 0, fromSitemap: true, title: null, metaDescription: null, h1: null, wordCount: 0, renderedAt: "", pageDigest: "" });
+    const page = (url: string) => ({
+      url,
+      canonicalUrl: null,
+      httpStatus: 200,
+      depth: 0,
+      fromSitemap: true,
+      title: null,
+      metaDescription: null,
+      h1: null,
+      wordCount: 0,
+      renderedAt: "",
+      pageDigest: "",
+    });
     const issues = findOrphanPages(
-      [page("https://example.com/"), page("https://example.com/about"), page("https://example.com/hidden")],
-      [link("https://example.com/", "https://example.com/about/")],
+      [
+        page("https://example.com/"),
+        page("https://example.com/about"),
+        page("https://example.com/hidden"),
+      ],
+      [
+        link("https://example.com/", "https://example.com/about/"),
+      ],
       "https://example.com/",
     );
 
@@ -525,12 +589,36 @@ describe("redirect and sitemap checks", () => {
   });
 
   it("counts pages reached through a redirect as linked, and skips error pages", () => {
-    const page = (url: string, httpStatus = 200) => ({ url, canonicalUrl: null, httpStatus, depth: 0, fromSitemap: true, title: null, metaDescription: null, h1: null, wordCount: 0, renderedAt: "", pageDigest: "" });
+    const page = (url: string, httpStatus = 200) => ({
+      url,
+      canonicalUrl: null,
+      httpStatus,
+      depth: 0,
+      fromSitemap: true,
+      title: null,
+      metaDescription: null,
+      h1: null,
+      wordCount: 0,
+      renderedAt: "",
+      pageDigest: "",
+    });
     const issues = findOrphanPages(
-      [page("https://example.com/new"), page("https://example.com/gone", 404)],
-      [link("https://example.com/", "https://example.com/old")],
+      [
+        page("https://example.com/new"),
+        page("https://example.com/gone", 404),
+      ],
+      [
+        link("https://example.com/", "https://example.com/old"),
+      ],
       "https://example.com/",
-      new Map([["https://example.com/old", [{ url: "https://example.com/new/", status: 301 }]]]),
+      new Map([
+        [
+          "https://example.com/old",
+          [
+            { url: "https://example.com/new/", status: 301 },
+          ],
+        ],
+      ]),
     );
 
     expect(issues).toEqual([]);
@@ -538,7 +626,14 @@ describe("redirect and sitemap checks", () => {
 });
 
 describe("recheckTemporaryFailures", () => {
-  const resource = (url: string, status: number | null, error?: string) => ({ url, status, type: "script", ...(error ? { error } : {}) });
+  const resource = (url: string, status: number | null, error?: string) => ({
+    url,
+    status,
+    type: "script",
+    ...(error
+      ? { error }
+      : {}),
+  });
 
   it("treats rate limits, server errors and dropped connections as temporary", () => {
     expect(isTemporaryResourceFailure(resource("https://a.test/x.js", 502))).toBe(true);
@@ -560,17 +655,25 @@ describe("recheckTemporaryFailures", () => {
       return statuses[url] ?? 500;
     }, 0);
 
-    expect(result).toEqual([resource("https://a.test/down.js", 503), resource("https://a.test/missing.js", 404)]);
+    expect(result).toEqual([
+      resource("https://a.test/down.js", 503),
+      resource("https://a.test/missing.js", 404),
+    ]);
     expect(fetched.sort()).toEqual(["https://a.test/down.js", "https://a.test/flaky.js"]);
   });
 
   it("stops retrying a host once one of its retries fails", async () => {
     const fetched: string[] = [];
     const failures = Array.from({ length: 12 }, (_, index) => resource(`https://down.test/${index}.js`, 502));
-    const result = await recheckTemporaryFailures([...failures, resource("https://ok.test/a.js", 502)], async (url) => {
+    const result = await recheckTemporaryFailures([
+      ...failures,
+      resource("https://ok.test/a.js", 502),
+    ], async (url) => {
       fetched.push(url);
       await new Promise(resolve => setTimeout(resolve, 5));
-      return url.startsWith("https://ok.test/") ? 200 : 503;
+      return url.startsWith("https://ok.test/")
+        ? 200
+        : 503;
     }, 0);
 
     expect(result).toHaveLength(12);

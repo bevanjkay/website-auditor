@@ -15,11 +15,11 @@
     "test:compose": "bash scripts/compose-smoke.sh"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.5.1",
-    "@types/node": "^26.6.2",
+    "@antfu/eslint-config": "^10.0.0",
+    "@types/node": "^26.6.6",
     "@types/nspell": "^2.1.6",
-    "eslint": "^10.11.0",
+    "eslint": "^10.15.0",
     "typescript": "6.0.3",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.1"
   }
 }

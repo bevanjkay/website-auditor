@@ -15,6 +15,8 @@ defineRouteMeta({
 export default defineEventHandler(async (event) => {
   const user = await requireSessionUser(event);
   return {
-    tokens: await listApiTokens(user.role === "admin" ? undefined : user.id),
+    tokens: await listApiTokens(user.role === "admin"
+      ? undefined
+      : user.id),
   };
 });

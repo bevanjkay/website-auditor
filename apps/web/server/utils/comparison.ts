@@ -9,7 +9,12 @@ export async function getAuditComparison(auditRun: { id: string; websiteId: stri
   ]);
 
   if (!previousRun) {
-    return { currentIssues, previousRun: null, newIssueIds: [] as string[], fixedIssues: [] as typeof currentIssues };
+    return {
+      currentIssues,
+      previousRun: null,
+      newIssueIds: [] as string[],
+      fixedIssues: [] as typeof currentIssues,
+    };
   }
 
   const [previousIssues, previousSeverityCounts] = await Promise.all([
@@ -32,7 +37,10 @@ export async function getAuditComparison(auditRun: { id: string; websiteId: stri
 
   return {
     currentIssues,
-    previousRun: { ...previousRun, severityCounts: previousSeverityCounts.get(previousRun.id)! },
+    previousRun: {
+      ...previousRun,
+      severityCounts: previousSeverityCounts.get(previousRun.id)!,
+    },
     newIssueIds: currentIssues.filter(issue => newKeys.has(issueComparisonKey(issue))).map(issue => issue.id),
     fixedIssues: fixed,
   };

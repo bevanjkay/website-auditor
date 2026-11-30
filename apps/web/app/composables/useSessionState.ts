@@ -6,7 +6,9 @@ export function useSessionState() {
 
   async function refreshSession() {
     const response = await $fetch<{ user: SessionUser | null }>("/api/auth/session", {
-      headers: import.meta.server ? useRequestHeaders(["cookie"]) : undefined,
+      headers: import.meta.server
+        ? useRequestHeaders(["cookie"])
+        : undefined,
       credentials: "include",
     });
 

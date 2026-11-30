@@ -11,7 +11,11 @@ defineRouteMeta({
     tags: ["Websites"],
     summary: "Preview crawl discovery",
     description: "Reads the website's sitemaps now and returns `{ discovery, allowSuggestions, denySuggestions }` with the saved crawl rules applied.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

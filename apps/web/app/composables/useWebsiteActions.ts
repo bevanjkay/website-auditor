@@ -24,7 +24,10 @@ export function useWebsiteActions(websiteId: MaybeRefOrGetter<string>, onChange:
     archivePending.value = true;
     actionError.value = "";
     try {
-      await $fetch(`/api/websites/${toValue(websiteId)}`, { method: "PATCH", body: { isActive: !archived } });
+      await $fetch(`/api/websites/${toValue(websiteId)}`, {
+        method: "PATCH",
+        body: { isActive: !archived },
+      });
       await onChange();
       return true;
     }
@@ -37,5 +40,11 @@ export function useWebsiteActions(websiteId: MaybeRefOrGetter<string>, onChange:
     }
   }
 
-  return { runPending, archivePending, actionError, runAudit, setArchived };
+  return {
+    runPending,
+    archivePending,
+    actionError,
+    runAudit,
+    setArchived,
+  };
 }

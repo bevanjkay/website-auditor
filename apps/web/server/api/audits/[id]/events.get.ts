@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "List audit events",
     description: "Returns `{ events }`, the audit's progress log.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

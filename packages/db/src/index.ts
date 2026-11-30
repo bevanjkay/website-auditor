@@ -90,17 +90,33 @@ function buildAuditSummaryText(input: {
   };
 }) {
   const parts = [
-    `Crawled ${input.pageCount} page${input.pageCount === 1 ? "" : "s"}`,
+    `Crawled ${input.pageCount} page${input.pageCount === 1
+      ? ""
+      : "s"}`,
     input.crawledFromSitemap > 0
       ? `${input.crawledFromSitemap} from sitemap discovery`
       : "using homepage fallback discovery",
-    `and found ${input.issueCount} issue${input.issueCount === 1 ? "" : "s"}`,
+    `and found ${input.issueCount} issue${input.issueCount === 1
+      ? ""
+      : "s"}`,
   ];
 
   const categories = [
-    input.brokenLinkCount > 0 ? `${input.brokenLinkCount} broken link${input.brokenLinkCount === 1 ? "" : "s"}` : null,
-    input.typoCount > 0 ? `${input.typoCount} typo warning${input.typoCount === 1 ? "" : "s"}` : null,
-    input.seoIssueCount > 0 ? `${input.seoIssueCount} SEO issue${input.seoIssueCount === 1 ? "" : "s"}` : null,
+    input.brokenLinkCount > 0
+      ? `${input.brokenLinkCount} broken link${input.brokenLinkCount === 1
+        ? ""
+        : "s"}`
+      : null,
+    input.typoCount > 0
+      ? `${input.typoCount} typo warning${input.typoCount === 1
+        ? ""
+        : "s"}`
+      : null,
+    input.seoIssueCount > 0
+      ? `${input.seoIssueCount} SEO issue${input.seoIssueCount === 1
+        ? ""
+        : "s"}`
+      : null,
   ].filter(Boolean);
 
   let summary = `${parts.join(" ")}.`;
@@ -241,7 +257,11 @@ export async function getAppSetting(key: string) {
 }
 
 export async function setAppSetting(key: string, value: unknown, userId: string) {
-  const changes = { valueJson: value, updatedByUserId: userId, updatedAt: now() };
+  const changes = {
+    valueJson: value,
+    updatedByUserId: userId,
+    updatedAt: now(),
+  };
   await getDb().insert(appSettings).values({ key, ...changes }).onConflictDoUpdate({ target: appSettings.key, set: changes });
 }
 
@@ -264,19 +284,26 @@ function selectApiTokens() {
 }
 
 function toApiTokenRecord({ scopesJson, ...row }: Awaited<ReturnType<typeof selectApiTokens>>[number]) {
-  return { ...row, scopes: apiTokenScopesSchema.catch([]).parse(scopesJson) };
+  return {
+    ...row,
+    scopes: apiTokenScopesSchema.catch([]).parse(scopesJson),
+  };
 }
 
 export async function listApiTokens(userId?: string) {
   const rows = await selectApiTokens()
-    .where(userId ? eq(apiTokens.userId, userId) : undefined)
+    .where(userId
+      ? eq(apiTokens.userId, userId)
+      : undefined)
     .orderBy(desc(apiTokens.createdAt));
   return rows.map(toApiTokenRecord);
 }
 
 export async function getApiToken(id: string) {
   const [row] = await selectApiTokens().where(eq(apiTokens.id, id));
-  return row ? toApiTokenRecord(row) : null;
+  return row
+    ? toApiTokenRecord(row)
+    : null;
 }
 
 export async function createApiToken(input: {
@@ -308,7 +335,9 @@ export async function createApiToken(input: {
 }
 
 export async function revokeApiToken(id: string) {
-  await getDb().update(apiTokens).set({ revokedAt: now() }).where(and(eq(apiTokens.id, id), isNull(apiTokens.revokedAt)));
+  await getDb().update(apiTokens).set({
+    revokedAt: now(),
+  }).where(and(eq(apiTokens.id, id), isNull(apiTokens.revokedAt)));
 }
 
 export async function getApiTokenUser(tokenHash: string): Promise<{ user: SessionUser; scopes: ApiTokenScope[] } | null> {
@@ -329,7 +358,9 @@ export async function getApiTokenUser(tokenHash: string): Promise<{ user: Sessio
   }
 
   if (!record.lastUsedAt || Date.now() - record.lastUsedAt.getTime() > apiTokenLastUsedResolutionMs) {
-    await getDb().update(apiTokens).set({ lastUsedAt: now() }).where(eq(apiTokens.id, record.tokenId));
+    await getDb().update(apiTokens).set({
+      lastUsedAt: now(),
+    }).where(eq(apiTokens.id, record.tokenId));
   }
 
   return {
@@ -351,7 +382,10 @@ export interface SeverityCounts {
 }
 
 export async function countIssuesBySeverity(runIds: string[]): Promise<Map<string, SeverityCounts>> {
-  const counts = new Map<string, SeverityCounts>(runIds.map(id => [id, { error: 0, warning: 0, info: 0 }]));
+  const counts = new Map<string, SeverityCounts>(runIds.map(id => [
+    id,
+    { error: 0, warning: 0, info: 0 },
+  ]));
   if (runIds.length === 0) {
     return counts;
   }
@@ -410,17 +444,27 @@ export async function listWebsites() {
     }
   }
 
-  const severityCounts = await countIssuesBySeverity([...recentCompletedByWebsite.values()].flat().map(run => run.id));
+  const severityCounts = await countIssuesBySeverity([
+    ...recentCompletedByWebsite.values(),
+  ].flat().map(run => run.id));
 
   return rows.map((row) => {
     const [latest, previous] = recentCompletedByWebsite.get(row.id) ?? [];
     return {
       ...row,
       lastCompletedRun: latest
-        ? { id: latest.id, finishedAt: latest.finishedAt, severityCounts: severityCounts.get(latest.id)! }
+        ? {
+            id: latest.id,
+            finishedAt: latest.finishedAt,
+            severityCounts: severityCounts.get(latest.id)!,
+          }
         : null,
       previousCompletedRun: previous
-        ? { id: previous.id, finishedAt: previous.finishedAt, severityCounts: severityCounts.get(previous.id)! }
+        ? {
+            id: previous.id,
+            finishedAt: previous.finishedAt,
+            severityCounts: severityCounts.get(previous.id)!,
+          }
         : null,
     };
   });
@@ -683,7 +727,9 @@ export async function cancelAuditRun(runId: string, message: string, fromStatuse
     summaryJson,
   }).where(and(
     eq(auditRuns.id, runId),
-    fromStatuses ? inArray(auditRuns.status, fromStatuses) : undefined,
+    fromStatuses
+      ? inArray(auditRuns.status, fromStatuses)
+      : undefined,
   )).returning({ id: auditRuns.id });
 
   if (cancelled.length === 0) {
@@ -815,7 +861,9 @@ export async function completeAuditRun(runId: string, result: AuditEngineResult)
     result.issues.map(issue => ({
       id: createId(),
       auditRunId: runId,
-      pageId: issue.pageUrl ? pageIdByUrl.get(issue.pageUrl) ?? null : null,
+      pageId: issue.pageUrl
+        ? pageIdByUrl.get(issue.pageUrl) ?? null
+        : null,
       category: issue.category,
       code: issue.code,
       severity: issue.severity,
@@ -965,7 +1013,9 @@ export async function allowTypoWordForWebsiteAndRun(input: {
   }).from(websites).where(eq(websites.id, input.websiteId)).limit(1);
 
   const websiteAllowlist = typoAllowlistSchema.parse(website?.typoAllowlistJson ?? []);
-  const nextWebsiteAllowlist = [...new Set([...websiteAllowlist, normalizedWord])];
+  const nextWebsiteAllowlist = [
+    ...new Set([...websiteAllowlist, normalizedWord]),
+  ];
 
   await getDb().update(websites).set({
     typoAllowlistJson: nextWebsiteAllowlist,
@@ -982,7 +1032,9 @@ export async function allowTypoWordForWebsiteAndRun(input: {
   }).from(auditRuns).where(eq(auditRuns.id, input.runId)).limit(1);
 
   const runAllowlist = typoAllowlistSchema.parse(run?.typoAllowlistJson ?? []);
-  const nextRunAllowlist = [...new Set([...runAllowlist, normalizedWord])];
+  const nextRunAllowlist = [
+    ...new Set([...runAllowlist, normalizedWord]),
+  ];
 
   await getDb().update(auditRuns).set({
     typoAllowlistJson: nextRunAllowlist,
@@ -1050,7 +1102,9 @@ export async function allowTypoWordForWebsiteAndRun(input: {
         brokenLinkCount: run.brokenLinkCount,
         typoCount,
         seoIssueCount: run.seoIssueCount,
-        crawledFromSitemap: typeof summaryJson.crawledFromSitemap === "number" ? summaryJson.crawledFromSitemap : 0,
+        crawledFromSitemap: typeof summaryJson.crawledFromSitemap === "number"
+          ? summaryJson.crawledFromSitemap
+          : 0,
         lighthouse: currentLighthouse,
       }),
     },
@@ -1064,8 +1118,12 @@ export async function allowTypoWordForWebsiteAndRun(input: {
 
 // Broken-link issues carry their target in evidence from now on; older runs only have it at the start of the message.
 export function brokenLinkTarget(issue: { message: string; evidenceJson: unknown }): string {
-  const evidence = issue.evidenceJson && typeof issue.evidenceJson === "object" ? issue.evidenceJson as Record<string, unknown> : {};
-  return typeof evidence.targetUrl === "string" ? evidence.targetUrl : issue.message.split(" ")[0] ?? "";
+  const evidence = issue.evidenceJson && typeof issue.evidenceJson === "object"
+    ? issue.evidenceJson as Record<string, unknown>
+    : {};
+  return typeof evidence.targetUrl === "string"
+    ? evidence.targetUrl
+    : issue.message.split(" ")[0] ?? "";
 }
 
 export async function ignoreBrokenLinkForWebsiteAndRun(input: {
@@ -1086,13 +1144,20 @@ export async function ignoreBrokenLinkForWebsiteAndRun(input: {
 
   const withRule = (current: unknown) => {
     const rules = linkIgnoresSchema.parse(current ?? []);
-    return rules.some(rule => rule.kind === input.rule.kind && rule.value === input.rule.value) ? rules : [...rules, input.rule];
+    return rules.some(rule => rule.kind === input.rule.kind && rule.value === input.rule.value)
+      ? rules
+      : [...rules, input.rule];
   };
   const runLinkIgnores = withRule(run?.linkIgnoresJson);
-  const linkIgnores = input.scope === "audit" ? runLinkIgnores : withRule(website?.linkIgnoresJson);
+  const linkIgnores = input.scope === "audit"
+    ? runLinkIgnores
+    : withRule(website?.linkIgnoresJson);
 
   if (input.scope !== "audit") {
-    await getDb().update(websites).set({ linkIgnoresJson: linkIgnores, updatedAt: now() }).where(eq(websites.id, input.websiteId));
+    await getDb().update(websites).set({
+      linkIgnoresJson: linkIgnores,
+      updatedAt: now(),
+    }).where(eq(websites.id, input.websiteId));
   }
   await getDb().update(auditRuns).set({ linkIgnoresJson: runLinkIgnores }).where(eq(auditRuns.id, input.runId));
 
@@ -1143,7 +1208,9 @@ export async function ignoreBrokenLinkForWebsiteAndRun(input: {
         brokenLinkCount,
         typoCount: run.typoCount,
         seoIssueCount: run.seoIssueCount,
-        crawledFromSitemap: typeof summaryJson.crawledFromSitemap === "number" ? summaryJson.crawledFromSitemap : 0,
+        crawledFromSitemap: typeof summaryJson.crawledFromSitemap === "number"
+          ? summaryJson.crawledFromSitemap
+          : 0,
         lighthouse: summaryJson.lighthouse && typeof summaryJson.lighthouse === "object"
           ? summaryJson.lighthouse as { results?: Array<{ performanceScore?: number | null }> }
           : undefined,

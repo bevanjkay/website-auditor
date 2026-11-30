@@ -15,7 +15,9 @@ interface UserRow {
 const { user: currentUser } = useSessionState();
 const { data, refresh, error: loadError } = await useAsyncData<{ users: UserRow[] }>("users", () => $fetch("/api/users"));
 
-const users = computed(() => [...(data.value?.users ?? [])].sort((left, right) =>
+const users = computed(() => [
+  ...(data.value?.users ?? []),
+].sort((left, right) =>
   Number(right.isActive) - Number(left.isActive) || left.username.localeCompare(right.username)));
 
 const form = reactive({ username: "", password: "", role: "user" });
@@ -26,7 +28,9 @@ const notice = ref<{ tone: "success" | "error"; message: string } | null>(null);
 const usernameError = computed(() => form.username && !/^[\w.-]{3,100}$/.test(form.username.trim())
   ? "Use at least 3 letters, numbers, dots, dashes or underscores."
   : "");
-const passwordError = computed(() => form.password && form.password.length < 8 ? "Use at least 8 characters." : "");
+const passwordError = computed(() => form.password && form.password.length < 8
+  ? "Use at least 8 characters."
+  : "");
 
 async function createNewUser() {
   if (usernameError.value || passwordError.value) {
@@ -35,7 +39,13 @@ async function createNewUser() {
   createPending.value = true;
   createError.value = "";
   try {
-    await $fetch("/api/users", { method: "POST", body: { ...form, username: form.username.trim() } });
+    await $fetch("/api/users", {
+      method: "POST",
+      body: {
+        ...form,
+        username: form.username.trim(),
+      },
+    });
     notice.value = { tone: "success", message: `Added ${form.username.trim()}. Share the password with them securely.` };
     form.username = "";
     form.password = "";
@@ -59,13 +69,24 @@ const resetError = ref("");
 async function setActive(user: UserRow, isActive: boolean) {
   pendingUserId.value = user.id;
   try {
-    await $fetch(`/api/users/${user.id}`, { method: "PATCH", body: { isActive } });
-    notice.value = { tone: "success", message: isActive ? `${user.username} can sign in again.` : `${user.username} has been disabled and can no longer sign in.` };
+    await $fetch(`/api/users/${user.id}`, {
+      method: "PATCH",
+      body: { isActive },
+    });
+    notice.value = {
+      tone: "success",
+      message: isActive
+        ? `${user.username} can sign in again.`
+        : `${user.username} has been disabled and can no longer sign in.`,
+    };
     confirmDisableId.value = null;
     await refresh();
   }
   catch (error) {
-    notice.value = { tone: "error", message: getErrorMessage(error, `Couldn't update ${user.username}.`) };
+    notice.value = {
+      tone: "error",
+      message: getErrorMessage(error, `Couldn't update ${user.username}.`),
+    };
   }
   finally {
     pendingUserId.value = null;
@@ -73,7 +94,9 @@ async function setActive(user: UserRow, isActive: boolean) {
 }
 
 function openReset(user: UserRow) {
-  resetForId.value = resetForId.value === user.id ? null : user.id;
+  resetForId.value = resetForId.value === user.id
+    ? null
+    : user.id;
   resetPassword.value = "";
   resetError.value = "";
   if (resetForId.value) {
@@ -89,7 +112,10 @@ async function submitReset(user: UserRow) {
   pendingUserId.value = user.id;
   resetError.value = "";
   try {
-    await $fetch(`/api/users/${user.id}/reset-password`, { method: "POST", body: { password: resetPassword.value } });
+    await $fetch(`/api/users/${user.id}/reset-password`, {
+      method: "POST",
+      body: { password: resetPassword.value },
+    });
     notice.value = { tone: "success", message: `Password updated for ${user.username}.` };
     resetForId.value = null;
     resetPassword.value = "";

@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Audits"],
     summary: "Get an audit",
     description: "Returns `{ auditRun }`. While it runs, `summaryJson.progress` reports the current stage.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

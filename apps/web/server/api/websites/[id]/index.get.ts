@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Websites"],
     summary: "Get a website",
     description: "Returns `{ website, latestIssueSummary }`.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 
@@ -34,6 +38,8 @@ export default defineEventHandler(async (event) => {
 
   return {
     website,
-    latestIssueSummary: website.lastAuditRunId ? await summarizeRunIssues(website.lastAuditRunId) : {},
+    latestIssueSummary: website.lastAuditRunId
+      ? await summarizeRunIssues(website.lastAuditRunId)
+      : {},
   };
 });

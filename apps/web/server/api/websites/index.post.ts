@@ -11,7 +11,11 @@ defineRouteMeta({
     tags: ["Websites"],
     summary: "Add a website",
     description: "Returns `{ website }`. Responds 409 when a website with the same host already exists.",
-    security: [{ bearerAuth: ["websites:write"] }],
+    security: [
+      {
+        bearerAuth: ["websites:write"],
+      },
+    ],
     requestBody: {
       required: true,
       content: {
@@ -22,7 +26,10 @@ defineRouteMeta({
             properties: {
               name: { type: "string", description: "Up to 120 characters." },
               baseUrl: { type: "string", description: "The site's address. `https://` is added when it's missing." },
-              typoLanguage: { type: "string", enum: ["en", "en-au", "en-gb", "en-us"] },
+              typoLanguage: {
+                type: "string",
+                enum: ["en", "en-au", "en-gb", "en-us"],
+              },
             },
           },
         },

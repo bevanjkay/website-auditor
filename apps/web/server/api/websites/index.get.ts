@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Websites"],
     summary: "List websites",
     description: "Returns `{ websites }` with each website's latest audit status and issue counts. Archived websites have `isActive: false`.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
     $global: {
       components: {
         securitySchemes: {
@@ -24,7 +28,10 @@ defineRouteMeta({
             type: "object",
             required: ["matcher", "pattern"],
             properties: {
-              matcher: { type: "string", enum: ["glob", "exact", "prefix"] },
+              matcher: {
+                type: "string",
+                enum: ["glob", "exact", "prefix"],
+              },
               pattern: { type: "string" },
             },
           },
@@ -32,7 +39,11 @@ defineRouteMeta({
             type: "object",
             required: ["kind", "value"],
             properties: {
-              kind: { type: "string", enum: ["url", "domain"], description: "`domain` also covers its subdomains." },
+              kind: {
+                type: "string",
+                enum: ["url", "domain"],
+                description: "`domain` also covers its subdomains.",
+              },
               value: { type: "string" },
             },
           },

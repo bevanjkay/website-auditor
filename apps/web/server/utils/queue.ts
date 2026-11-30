@@ -17,7 +17,9 @@ function getRedisConnection() {
     port: Number(url.port || 6379),
     username: url.username || undefined,
     password: url.password || undefined,
-    db: url.pathname ? Number(url.pathname.replace("/", "") || 0) : 0,
+    db: url.pathname
+      ? Number(url.pathname.replace("/", "") || 0)
+      : 0,
   };
 }
 

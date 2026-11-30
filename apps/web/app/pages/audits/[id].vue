@@ -152,7 +152,11 @@ const pages = computed(() => pagesData.value?.pages ?? []);
 const lastErrorEvent = computed(() => events.value.find(event => event.level === "error") ?? null);
 const runDate = computed(() => formatDateTime(run.value?.startedAt, "Queued"));
 
-useHead(() => ({ title: run.value ? `${isActive.value ? "Running · " : ""}Audit · ${run.value.websiteName}` : "Audit" }));
+useHead(() => ({
+  title: run.value
+    ? `${isActive.value ? "Running · " : ""}Audit · ${run.value.websiteName}`
+    : "Audit",
+}));
 
 const stageLabels: Record<string, string> = {
   starting: "Starting up",
@@ -165,10 +169,26 @@ const stageLabels: Record<string, string> = {
 };
 
 const stageTrack = [
-  { id: "discover", label: "Discover", stages: ["starting", "sitemap"] },
-  { id: "crawl", label: "Crawl pages", stages: ["crawl"] },
-  { id: "links", label: "Check links", stages: ["link_check"] },
-  { id: "lighthouse", label: "Lighthouse", stages: ["lighthouse", "complete"] },
+  {
+    id: "discover",
+    label: "Discover",
+    stages: ["starting", "sitemap"],
+  },
+  {
+    id: "crawl",
+    label: "Crawl pages",
+    stages: ["crawl"],
+  },
+  {
+    id: "links",
+    label: "Check links",
+    stages: ["link_check"],
+  },
+  {
+    id: "lighthouse",
+    label: "Lighthouse",
+    stages: ["lighthouse", "complete"],
+  },
 ];
 
 // A cancelling run reports stage "cancelled", so hold the last real position rather than resetting the track.
@@ -180,7 +200,9 @@ watch(() => progress.value?.stage, (stage) => {
   }
 }, { immediate: true });
 
-const currentStageIndex = computed(() => (run.value?.status === "queued" ? -1 : lastStageIndex.value));
+const currentStageIndex = computed(() => (run.value?.status === "queued"
+  ? -1
+  : lastStageIndex.value));
 const crawlFraction = computed(() => {
   const crawled = progress.value?.pagesCrawled ?? 0;
   return crawled / Math.max(1, crawled + (progress.value?.queueSize ?? 0));
@@ -197,11 +219,18 @@ watch(isActive, (active, wasActive) => {
 // Query-backed view state, so a filtered report can be shared and survives a refresh.
 function queryValue(key: string, fallback: string) {
   const value = route.query[key];
-  return typeof value === "string" && value ? value : fallback;
+  return typeof value === "string" && value
+    ? value
+    : fallback;
 }
 
 function setQuery(changes: Record<string, string | undefined>) {
-  void router.replace({ query: { ...route.query, ...changes } });
+  void router.replace({
+    query: {
+      ...route.query,
+      ...changes,
+    },
+  });
 }
 
 const severityFilter = computed(() => queryValue("severity", "all"));
@@ -233,7 +262,9 @@ const categoryCounts = computed(() => {
   for (const issue of issues.value) {
     counts.set(issue.category, (counts.get(issue.category) ?? 0) + 1);
   }
-  return [...counts.entries()].sort((left, right) => right[1] - left[1]);
+  return [
+    ...counts.entries(),
+  ].sort((left, right) => right[1] - left[1]);
 });
 
 const filteredIssues = computed(() => {
@@ -261,7 +292,12 @@ const issueGroups = computed(() => groupIssues(filteredIssues.value).map(group =
 const groupLimit = ref(30);
 const visibleGroups = computed(() => issueGroups.value.slice(0, groupLimit.value));
 const occurrenceLimit = 50;
-watch([severityFilter, categoryFilter, newOnly, issueSearch], () => {
+watch([
+  severityFilter,
+  categoryFilter,
+  newOnly,
+  issueSearch,
+], () => {
   groupLimit.value = 30;
 });
 
@@ -269,15 +305,30 @@ const hasIssueFilters = computed(() => severityFilter.value !== "all" || categor
 
 function clearIssueFilters() {
   issueSearch.value = "";
-  setQuery({ severity: undefined, category: undefined, new: undefined, q: undefined });
+  setQuery({
+    severity: undefined,
+    category: undefined,
+    new: undefined,
+    q: undefined,
+  });
 }
 
 function showSeverity(severity: string) {
-  setQuery({ tab: undefined, severity: severityFilter.value === severity ? undefined : severity, new: undefined });
+  setQuery({
+    tab: undefined,
+    severity: severityFilter.value === severity
+      ? undefined
+      : severity,
+    new: undefined,
+  });
 }
 
 function showNew() {
-  setQuery({ tab: undefined, new: newOnly.value ? undefined : "1", severity: undefined });
+  setQuery({
+    tab: undefined,
+    new: newOnly.value ? undefined : "1",
+    severity: undefined,
+  });
 }
 
 const fixedGroups = computed(() => {
@@ -288,7 +339,9 @@ const fixedGroups = computed(() => {
     group.items.push(issue);
     groups.set(key, group);
   }
-  return [...groups.values()].sort((left, right) =>
+  return [
+    ...groups.values(),
+  ].sort((left, right) =>
     (severityMeta[left.severity]?.rank ?? 9) - (severityMeta[right.severity]?.rank ?? 9) || right.items.length - left.items.length);
 });
 
@@ -301,16 +354,28 @@ function scrollToFixed() {
 }
 
 function getTypoWords(issue: AuditIssueRow) {
-  const words = Array.isArray(issue.evidenceJson?.words) ? issue.evidenceJson.words : [];
+  const words = Array.isArray(issue.evidenceJson?.words)
+    ? issue.evidenceJson.words
+    : [];
   return words.flatMap((entry: unknown) => {
     if (typeof entry === "string" && entry.trim()) {
-      return [{ word: entry.trim(), suggestions: [] as string[] }];
+      return [
+        {
+          word: entry.trim(),
+          suggestions: [] as string[],
+        },
+      ];
     }
     if (entry && typeof entry === "object" && "word" in entry && typeof entry.word === "string" && entry.word.trim()) {
       const suggestions = "suggestions" in entry && Array.isArray(entry.suggestions)
         ? entry.suggestions.filter((suggestion: unknown): suggestion is string => typeof suggestion === "string").slice(0, 5)
         : [];
-      return [{ word: entry.word.trim(), suggestions }];
+      return [
+        {
+          word: entry.word.trim(),
+          suggestions,
+        },
+      ];
     }
     return [];
   });
@@ -332,26 +397,50 @@ function evidenceEntries(issue: AuditIssueRow) {
     .filter(([, value]) => value !== null && value !== undefined && value !== "")
     .map(([key, value]) => {
       if (Array.isArray(value) && value.every(item => typeof item === "string" || typeof item === "number")) {
-        return { key, label: humanise(key), list: value.map(String), text: null as string | null };
+        return {
+          key,
+          label: humanise(key),
+          list: value.map(String),
+          text: null as string | null,
+        };
       }
       if (Array.isArray(value) && value.every(item => item && typeof item === "object")) {
         const list = value.map((item: Record<string, unknown>) => typeof item.from === "string" && typeof item.to === "string"
           ? `${item.from} → ${item.to}`
           : typeof item.url === "string"
-            ? `${item.url} (${item.status ?? "no response"}${typeof item.type === "string" ? `, ${item.type}` : ""})`
+            ? `${item.url} (${item.status ?? "no response"}${typeof item.type === "string"
+              ? `, ${item.type}`
+              : ""})`
             : JSON.stringify(item));
-        return { key, label: humanise(key), list, text: null as string | null };
+        return {
+          key,
+          label: humanise(key),
+          list,
+          text: null as string | null,
+        };
       }
       if (typeof value === "object") {
-        return { key, label: humanise(key), list: null, text: JSON.stringify(value, null, 2) };
+        return {
+          key,
+          label: humanise(key),
+          list: null,
+          text: JSON.stringify(value, null, 2),
+        };
       }
-      return { key, label: humanise(key), list: null, text: String(value) };
+      return {
+        key,
+        label: humanise(key),
+        list: null,
+        text: String(value),
+      };
     });
 }
 
 const siteHost = computed(() => {
   try {
-    return run.value ? new URL(run.value.baseUrl).hostname.toLowerCase() : "";
+    return run.value
+      ? new URL(run.value.baseUrl).hostname.toLowerCase()
+      : "";
   }
   catch {
     return "";
@@ -374,15 +463,28 @@ async function ignoreLink(kind: "url" | "domain", value: string, scope: LinkIgno
   linkIgnorePending.value = `${scope}:${kind}:${value}`;
   linkNotice.value = null;
   try {
-    await $fetch(`/api/audits/${auditId.value}/link-ignores`, { method: "POST", body: { kind, value, scope } });
-    const target = kind === "domain" ? `Everything from ${value}` : value;
+    await $fetch(`/api/audits/${auditId.value}/link-ignores`, {
+      method: "POST",
+      body: { kind, value, scope },
+    });
+    const target = kind === "domain"
+      ? `Everything from ${value}`
+      : value;
     linkNotice.value = scope === "audit"
       ? { tone: "success", message: `${target} is dismissed from this audit. Future audits will still check it.`, scope }
       : { tone: "success", message: `${target} will be ignored. It's removed from this report and future audits won't check it.`, scope };
-    await Promise.all([refreshRun(), refreshIssues(), refreshLinks(), refreshComparison()]);
+    await Promise.all([
+      refreshRun(),
+      refreshIssues(),
+      refreshLinks(),
+      refreshComparison(),
+    ]);
   }
   catch (error) {
-    linkNotice.value = { tone: "error", message: getErrorMessage(error, "Couldn't ignore that link.") };
+    linkNotice.value = {
+      tone: "error",
+      message: getErrorMessage(error, "Couldn't ignore that link."),
+    };
   }
   finally {
     linkIgnorePending.value = null;
@@ -399,12 +501,21 @@ async function allowTypoWord(word: string) {
   }
   typoPending.value = [...typoPending.value, key];
   try {
-    await $fetch(`/api/audits/${auditId.value}/typo-allowlist`, { method: "POST", body: { word } });
+    await $fetch(`/api/audits/${auditId.value}/typo-allowlist`, {
+      method: "POST",
+      body: { word },
+    });
     typoNotice.value = { tone: "success", message: `“${word}” added to this site's allowed words. It won't be reported again.` };
-    await Promise.all([refreshRun(), refreshIssues()]);
+    await Promise.all([
+      refreshRun(),
+      refreshIssues(),
+    ]);
   }
   catch (error) {
-    typoNotice.value = { tone: "error", message: getErrorMessage(error, `Couldn't allow “${word}”.`) };
+    typoNotice.value = {
+      tone: "error",
+      message: getErrorMessage(error, `Couldn't allow “${word}”.`),
+    };
   }
   finally {
     typoPending.value = typoPending.value.filter(value => value !== key);
@@ -419,7 +530,13 @@ const brokenLinkGroups = computed(() => {
     if (!link.isBroken) {
       continue;
     }
-    const group = groups.get(link.targetUrl) ?? { targetUrl: link.targetUrl, targetType: link.targetType, httpStatus: link.httpStatus, occurrenceCount: 0, sources: [] };
+    const group = groups.get(link.targetUrl) ?? {
+      targetUrl: link.targetUrl,
+      targetType: link.targetType,
+      httpStatus: link.httpStatus,
+      occurrenceCount: 0,
+      sources: [],
+    };
     group.occurrenceCount += 1;
     if (link.sourceUrl) {
       const source = group.sources.find(item => item.url === link.sourceUrl);
@@ -430,13 +547,25 @@ const brokenLinkGroups = computed(() => {
         }
       }
       else {
-        group.sources.push({ url: link.sourceUrl, title: pageTitleByUrl.value.get(link.sourceUrl) ?? link.sourceUrl, occurrences: 1, anchors: link.anchorText ? [link.anchorText] : [] });
+        group.sources.push({
+          url: link.sourceUrl,
+          title: pageTitleByUrl.value.get(link.sourceUrl) ?? link.sourceUrl,
+          occurrences: 1,
+          anchors: link.anchorText
+            ? [link.anchorText]
+            : [],
+        });
       }
     }
     groups.set(link.targetUrl, group);
   }
-  return [...groups.values()]
-    .map(group => ({ ...group, sources: group.sources.sort((left, right) => right.occurrences - left.occurrences || left.url.localeCompare(right.url)) }))
+  return [
+    ...groups.values(),
+  ]
+    .map(group => ({
+      ...group,
+      sources: group.sources.sort((left, right) => right.occurrences - left.occurrences || left.url.localeCompare(right.url)),
+    }))
     .sort((left, right) =>
       Number(right.targetType === "internal") - Number(left.targetType === "internal")
       || right.sources.length - left.sources.length
@@ -457,14 +586,21 @@ const brokenResourceGroups = computed(() => {
       continue;
     }
     for (const resource of failedResourcesFromEvidence(issue.evidenceJson)) {
-      const group = groups.get(resource.url) ?? { targetUrl: resource.url, status: resource.status, type: resource.type, pages: [] };
+      const group = groups.get(resource.url) ?? {
+        targetUrl: resource.url,
+        status: resource.status,
+        type: resource.type,
+        pages: [],
+      };
       if (!group.pages.some(page => page.url === pageUrl)) {
         group.pages.push({ url: pageUrl, title: pageTitleByUrl.value.get(pageUrl) ?? pageUrl });
       }
       groups.set(resource.url, group);
     }
   }
-  return [...groups.values()].sort((left, right) =>
+  return [
+    ...groups.values(),
+  ].sort((left, right) =>
     Number(isSiteHost(right.targetUrl)) - Number(isSiteHost(left.targetUrl))
     || right.pages.length - left.pages.length
     || left.targetUrl.localeCompare(right.targetUrl));
@@ -473,24 +609,59 @@ const brokenResourceGroups = computed(() => {
 const resourceLimit = ref(50);
 
 const tabs = computed<Array<{ id: TabId; label: string; short: string; count: number | null }>>(() => [
-  { id: "issues", label: "Issues", short: "Issues", count: issues.value.length },
-  { id: "links", label: "Broken links", short: "Links", count: brokenLinkGroups.value.length + brokenResourceGroups.value.length },
-  { id: "lighthouse", label: "Lighthouse", short: "Lighthouse", count: lighthouseResults.value.length },
-  { id: "pages", label: "Pages", short: "Pages", count: pages.value.length },
-  { id: "log", label: "Activity log", short: "Log", count: null },
+  {
+    id: "issues",
+    label: "Issues",
+    short: "Issues",
+    count: issues.value.length,
+  },
+  {
+    id: "links",
+    label: "Broken links",
+    short: "Links",
+    count: brokenLinkGroups.value.length + brokenResourceGroups.value.length,
+  },
+  {
+    id: "lighthouse",
+    label: "Lighthouse",
+    short: "Lighthouse",
+    count: lighthouseResults.value.length,
+  },
+  {
+    id: "pages",
+    label: "Pages",
+    short: "Pages",
+    count: pages.value.length,
+  },
+  {
+    id: "log",
+    label: "Activity log",
+    short: "Log",
+    count: null,
+  },
 ]);
 const activeTab = computed<TabId>(() => {
   const value = queryValue("tab", "issues");
-  return tabs.value.some(tab => tab.id === value) ? value as TabId : "issues";
+  return tabs.value.some(tab => tab.id === value)
+    ? value as TabId
+    : "issues";
 });
 
 function selectTab(id: TabId) {
-  setQuery({ tab: id === "issues" ? undefined : id });
+  setQuery({
+    tab: id === "issues"
+      ? undefined
+      : id,
+  });
   void nextTick(() => document.getElementById(`tab-${id}`)?.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
 
 function onTabKeydown(event: KeyboardEvent, index: number) {
-  const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  const direction = event.key === "ArrowRight"
+    ? 1
+    : event.key === "ArrowLeft"
+      ? -1
+      : 0;
   if (!direction) {
     return;
   }
@@ -504,7 +675,11 @@ function scoreTone(score: number | null | undefined) {
   if (score === null || score === undefined) {
     return "neutral";
   }
-  return score >= 90 ? "success" : score >= 50 ? "warning" : "error";
+  return score >= 90
+    ? "success"
+    : score >= 50
+      ? "warning"
+      : "error";
 }
 
 const lighthouseCategoryLabels: Record<LighthouseCategory, string> = {
@@ -518,11 +693,15 @@ function formatMs(value: number | null | undefined) {
   if (value === null || value === undefined) {
     return "n/a";
   }
-  return value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${Math.round(value)} ms`;
+  return value >= 1000
+    ? `${(value / 1000).toFixed(1)} s`
+    : `${Math.round(value)} ms`;
 }
 
 function formatCls(value: number | null | undefined) {
-  return value === null || value === undefined ? "n/a" : (Math.round(value * 1000) / 1000).toString();
+  return value === null || value === undefined
+    ? "n/a"
+    : (Math.round(value * 1000) / 1000).toString();
 }
 
 function escapeHtml(value: string) {
@@ -588,9 +767,17 @@ const websiteIdForActions = computed(() => run.value?.websiteId ?? "");
 const { runPending, actionError: rerunError, runAudit } = useWebsiteActions(websiteIdForActions, async () => {});
 
 async function refreshActive() {
-  await Promise.all([refreshRun(), refreshEvents()]);
+  await Promise.all([
+    refreshRun(),
+    refreshEvents(),
+  ]);
   if (!isActive.value) {
-    await Promise.all([refreshIssues(), refreshPages(), refreshLinks(), refreshComparison()]);
+    await Promise.all([
+      refreshIssues(),
+      refreshPages(),
+      refreshLinks(),
+      refreshComparison(),
+    ]);
     if (justFinished.value) {
       const counts = severityCounts.value;
       finishAnnouncement.value = `Audit ${statusMeta.value.label.toLowerCase()}: ${pluralize(counts.error ?? 0, "error")}, ${pluralize(counts.warning ?? 0, "warning")}, ${counts.info ?? 0} info.`;
@@ -660,7 +847,11 @@ async function copyMarkdown() {
       }
     }
     else if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-      await navigator.clipboard.write([new ClipboardItem({ "text/plain": request.then(text => new Blob([text], { type: "text/plain" })) })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": request.then(text => new Blob([text], { type: "text/plain" })),
+        }),
+      ]);
     }
     else if (!copyWithSelection(await request)) {
       throw new Error("Your browser blocked copying. Use Download instead.");
@@ -668,7 +859,12 @@ async function copyMarkdown() {
     exportNotice.value = { tone: "success", message: "Report copied as Markdown. Paste it into an LLM or a ticket." };
   }
   catch (error) {
-    exportNotice.value = { tone: "error", message: getErrorMessage(error, error instanceof Error ? error.message : "Couldn't copy the report.") };
+    exportNotice.value = {
+      tone: "error",
+      message: getErrorMessage(error, error instanceof Error
+        ? error.message
+        : "Couldn't copy the report."),
+    };
   }
 }
 

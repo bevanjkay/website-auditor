@@ -82,19 +82,25 @@ const categoryLabels: Record<string, string> = {
 const maxOccurrencesPerGroup = 100;
 
 function evidenceOf(issue: ReportIssue): Record<string, unknown> {
-  return issue.evidenceJson && typeof issue.evidenceJson === "object" ? issue.evidenceJson as Record<string, unknown> : {};
+  return issue.evidenceJson && typeof issue.evidenceJson === "object"
+    ? issue.evidenceJson as Record<string, unknown>
+    : {};
 }
 
 // Broken links split into internal and external targets with different severities, so each gets its own named group.
 export function groupIssues<T extends ReportIssue>(issues: T[]): IssueGroup<T>[] {
   const groups = new Map<string, IssueGroup<T>>();
   for (const issue of issues) {
-    const targetType = issue.code === "broken_link" && typeof evidenceOf(issue).targetType === "string" ? evidenceOf(issue).targetType as string : "";
+    const targetType = issue.code === "broken_link" && typeof evidenceOf(issue).targetType === "string"
+      ? evidenceOf(issue).targetType as string
+      : "";
     const key = `${issue.code}|${issue.severity}|${targetType}`;
     const group = groups.get(key) ?? {
       key,
       code: issue.code,
-      title: targetType ? `Broken ${targetType} link` : issue.title,
+      title: targetType
+        ? `Broken ${targetType} link`
+        : issue.title,
       severity: issue.severity,
       category: issue.category,
       items: [],
@@ -103,7 +109,9 @@ export function groupIssues<T extends ReportIssue>(issues: T[]): IssueGroup<T>[]
     groups.set(key, group);
   }
 
-  return [...groups.values()].sort((left, right) =>
+  return [
+    ...groups.values(),
+  ].sort((left, right) =>
     (severityRank[left.severity] ?? 9) - (severityRank[right.severity] ?? 9)
     || right.items.length - left.items.length
     || left.title.localeCompare(right.title));
@@ -113,8 +121,12 @@ function formatTimestamp(value: string | Date | null) {
   if (!value) {
     return "not recorded";
   }
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? "not recorded" : `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const date = value instanceof Date
+    ? value
+    : new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "not recorded"
+    : `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
 function formatDelta(current: number, previous: number | undefined) {
@@ -122,23 +134,37 @@ function formatDelta(current: number, previous: number | undefined) {
     return "";
   }
   const delta = current - previous;
-  return delta === 0 ? "0" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)}`;
+  return delta === 0
+    ? "0"
+    : `${delta > 0
+      ? "+"
+      : "−"}${Math.abs(delta)}`;
 }
 
 function plural(count: number, singular: string, pluralForm = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
+  return `${count} ${count === 1
+    ? singular
+    : pluralForm}`;
 }
 
 function typoWords(issue: ReportIssue) {
-  const words = Array.isArray(evidenceOf(issue).words) ? evidenceOf(issue).words as unknown[] : [];
+  const words = Array.isArray(evidenceOf(issue).words)
+    ? evidenceOf(issue).words as unknown[]
+    : [];
   return words.flatMap((entry) => {
     if (typeof entry === "string") {
       return [entry];
     }
     if (entry && typeof entry === "object" && typeof (entry as { word?: unknown }).word === "string") {
       const { word, suggestions } = entry as { word: string; suggestions?: unknown };
-      const options = Array.isArray(suggestions) ? suggestions.filter(item => typeof item === "string").slice(0, 3) : [];
-      return [options.length ? `${word} → ${options.join(" / ")}` : word];
+      const options = Array.isArray(suggestions)
+        ? suggestions.filter(item => typeof item === "string").slice(0, 3)
+        : [];
+      return [
+        options.length
+          ? `${word} → ${options.join(" / ")}`
+          : word,
+      ];
     }
     return [];
   });
@@ -149,7 +175,9 @@ function occurrenceLine(issue: ReportIssue, isNew: boolean, repeatedMessage: boo
   const detail = issue.code === "possible_typos"
     ? typoWords(issue).join(", ")
     : repeatedMessage ? "" : issue.message;
-  return `- ${location}${isNew ? " (new)" : ""}${detail ? ` — ${detail}` : ""}`;
+  return `- ${location}${isNew ? " (new)" : ""}${detail
+    ? ` — ${detail}`
+    : ""}`;
 }
 
 export function buildAuditMarkdown(input: AuditReportInput): string {
@@ -173,7 +201,9 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
     `- Pages crawled: ${run.pageCount}`,
   );
   if (run.status === "completed_with_limits") {
-    const limit = run.summary.maxPagesReached ? "page limit" : run.summary.maxDepthReached ? "depth limit" : "limit";
+    const limit = run.summary.maxPagesReached
+      ? "page limit"
+      : run.summary.maxDepthReached ? "depth limit" : "limit";
     lines.push(`- Note: the crawl reached its ${limit}, so some pages were not audited.`);
   }
   lines.push(comparison.previousRun
@@ -184,8 +214,14 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
   lines.push("## Summary", "");
   lines.push(previous ? "| Severity | Count | Change |" : "| Severity | Count |");
   lines.push(previous ? "| --- | ---: | ---: |" : "| --- | ---: |");
-  for (const [key, label] of [["error", "Errors"], ["warning", "Warnings"], ["info", "Info"]] as const) {
-    lines.push(previous ? `| ${label} | ${counts[key]} | ${formatDelta(counts[key], previous[key])} |` : `| ${label} | ${counts[key]} |`);
+  for (const [key, label] of [
+    ["error", "Errors"],
+    ["warning", "Warnings"],
+    ["info", "Info"],
+  ] as const) {
+    lines.push(previous
+      ? `| ${label} | ${counts[key]} | ${formatDelta(counts[key], previous[key])} |`
+      : `| ${label} | ${counts[key]} |`);
   }
   if (comparison.previousRun) {
     lines.push("", `${plural(newIds.size, "issue")} new since the previous audit, ${comparison.fixedIssues.length} fixed.`);
@@ -200,7 +236,9 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
   for (const group of groups) {
     const pages = new Set(group.items.map(item => item.pageUrl ?? "")).size;
     const severityLabel = group.severity.charAt(0).toUpperCase() + group.severity.slice(1);
-    lines.push(`### ${severityLabel}: ${group.title} (${pages > 1 ? plural(pages, "page") : plural(group.items.length, "occurrence")}, ${categoryLabels[group.category] ?? group.category})`, "");
+    lines.push(`### ${severityLabel}: ${group.title} (${pages > 1
+      ? plural(pages, "page")
+      : plural(group.items.length, "occurrence")}, ${categoryLabels[group.category] ?? group.category})`, "");
     const messages = new Set(group.items.map(item => item.message));
     const repeatedMessage = messages.size === 1 && group.items.length > 1;
     if (repeatedMessage) {
@@ -217,7 +255,11 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
 
   const linkGroups = new Map<string, { targetType: string; httpStatus: number | null; sources: Map<string, string | null> }>();
   for (const link of brokenLinks) {
-    const group = linkGroups.get(link.targetUrl) ?? { targetType: link.targetType, httpStatus: link.httpStatus, sources: new Map() };
+    const group = linkGroups.get(link.targetUrl) ?? {
+      targetType: link.targetType,
+      httpStatus: link.httpStatus,
+      sources: new Map(),
+    };
     if (link.sourceUrl && !group.sources.has(link.sourceUrl)) {
       group.sources.set(link.sourceUrl, link.anchorText);
     }
@@ -225,12 +267,18 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
   }
   if (linkGroups.size) {
     lines.push("## Broken links", "");
-    const ordered = [...linkGroups.entries()].sort((left, right) =>
+    const ordered = [
+      ...linkGroups.entries(),
+    ].sort((left, right) =>
       Number(right[1].targetType === "internal") - Number(left[1].targetType === "internal") || right[1].sources.size - left[1].sources.size);
     for (const [targetUrl, group] of ordered) {
       lines.push(`### ${targetUrl} (${group.httpStatus ?? "no response"}, ${group.targetType}, ${plural(group.sources.size, "page")})`, "");
-      for (const [sourceUrl, anchorText] of [...group.sources.entries()].slice(0, maxOccurrencesPerGroup)) {
-        lines.push(`- ${sourceUrl}${anchorText ? ` — link text “${anchorText}”` : ""}`);
+      for (const [sourceUrl, anchorText] of [
+        ...group.sources.entries(),
+      ].slice(0, maxOccurrencesPerGroup)) {
+        lines.push(`- ${sourceUrl}${anchorText
+          ? ` — link text “${anchorText}”`
+          : ""}`);
       }
       lines.push("");
     }
@@ -240,7 +288,9 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
     lines.push("## Fixed since the previous audit", "");
     for (const group of groupIssues(comparison.fixedIssues)) {
       const locations = group.items.slice(0, 10).map(item => item.pageUrl ?? "site-wide").join(", ");
-      const more = group.items.length > 10 ? `, and ${group.items.length - 10} more` : "";
+      const more = group.items.length > 10
+        ? `, and ${group.items.length - 10} more`
+        : "";
       lines.push(`- ${group.title} (${plural(group.items.length, "occurrence")}): ${locations}${more}`);
     }
     lines.push("");
@@ -254,9 +304,15 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
       lines.push(`### ${result.url}`, "");
       lines.push(`Performance ${score(result.performanceScore)} · Accessibility ${score(result.accessibilityScore)} · Best practices ${score(result.bestPracticesScore)} · SEO ${score(result.seoScore)}`);
       const vitals = [
-        typeof result.largestContentfulPaintMs === "number" ? `LCP ${(result.largestContentfulPaintMs / 1000).toFixed(1)} s` : null,
-        typeof result.totalBlockingTimeMs === "number" ? `TBT ${Math.round(result.totalBlockingTimeMs)} ms` : null,
-        typeof result.cumulativeLayoutShift === "number" ? `CLS ${Math.round(result.cumulativeLayoutShift * 1000) / 1000}` : null,
+        typeof result.largestContentfulPaintMs === "number"
+          ? `LCP ${(result.largestContentfulPaintMs / 1000).toFixed(1)} s`
+          : null,
+        typeof result.totalBlockingTimeMs === "number"
+          ? `TBT ${Math.round(result.totalBlockingTimeMs)} ms`
+          : null,
+        typeof result.cumulativeLayoutShift === "number"
+          ? `CLS ${Math.round(result.cumulativeLayoutShift * 1000) / 1000}`
+          : null,
       ].filter(Boolean);
       if (vitals.length) {
         lines.push(vitals.join(" · "));
@@ -264,7 +320,11 @@ export function buildAuditMarkdown(input: AuditReportInput): string {
       if (result.findings?.length) {
         lines.push("");
         for (const finding of result.findings) {
-          lines.push(`- ${finding.title} (${finding.category}${typeof finding.score === "number" ? `, score ${finding.score}` : ""}${finding.displayValue ? `, ${finding.displayValue}` : ""})`);
+          lines.push(`- ${finding.title} (${finding.category}${typeof finding.score === "number"
+            ? `, score ${finding.score}`
+            : ""}${finding.displayValue
+            ? `, ${finding.displayValue}`
+            : ""})`);
         }
       }
       lines.push("");

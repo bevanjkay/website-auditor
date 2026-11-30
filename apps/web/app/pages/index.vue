@@ -44,17 +44,49 @@ const healthRank: Record<SiteHealth, number> = {
 };
 
 const filterDefinitions: Array<{ value: HealthFilter; label: string; dot: string; matches: (health: SiteHealth) => boolean }> = [
-  { value: "errors", label: "Errors", dot: "dot-error", matches: health => health === "errors" },
-  { value: "warnings", label: "Warnings", dot: "dot-warning", matches: health => health === "warnings" },
-  { value: "failed", label: "Run failed", dot: "dot-error", matches: health => health === "failed" || health === "cancelled" },
-  { value: "active", label: "Running", dot: "dot-accent", matches: health => health === "running" || health === "queued" },
-  { value: "not_audited", label: "Not audited", dot: "dot-neutral", matches: health => health === "not_audited" },
-  { value: "clean", label: "Clean", dot: "dot-success", matches: health => health === "clean" },
+  {
+    value: "errors",
+    label: "Errors",
+    dot: "dot-error",
+    matches: health => health === "errors",
+  },
+  {
+    value: "warnings",
+    label: "Warnings",
+    dot: "dot-warning",
+    matches: health => health === "warnings",
+  },
+  {
+    value: "failed",
+    label: "Run failed",
+    dot: "dot-error",
+    matches: health => health === "failed" || health === "cancelled",
+  },
+  {
+    value: "active",
+    label: "Running",
+    dot: "dot-accent",
+    matches: health => health === "running" || health === "queued",
+  },
+  {
+    value: "not_audited",
+    label: "Not audited",
+    dot: "dot-neutral",
+    matches: health => health === "not_audited",
+  },
+  {
+    value: "clean",
+    label: "Clean",
+    dot: "dot-success",
+    matches: health => health === "clean",
+  },
 ];
 
 const healthFilter = computed<HealthFilter>(() => {
   const value = String(route.query.status ?? "all");
-  return filterDefinitions.some(definition => definition.value === value) ? value as HealthFilter : "all";
+  return filterDefinitions.some(definition => definition.value === value)
+    ? value as HealthFilter
+    : "all";
 });
 const search = ref(String(route.query.q ?? ""));
 const showArchived = computed(() => route.query.archived === "1");
@@ -62,7 +94,12 @@ const sortKey = ref<SortKey>("health");
 const sortDirection = ref<"asc" | "desc">("asc");
 
 function updateQuery(changes: Record<string, string | undefined>) {
-  void router.replace({ query: { ...route.query, ...changes } });
+  void router.replace({
+    query: {
+      ...route.query,
+      ...changes,
+    },
+  });
 }
 
 watch(search, (value) => {
@@ -70,7 +107,9 @@ watch(search, (value) => {
 });
 
 function totalIssues(counts: SeverityCounts | undefined) {
-  return counts ? counts.error + counts.warning + counts.info : 0;
+  return counts
+    ? counts.error + counts.warning + counts.info
+    : 0;
 }
 
 const rows = computed(() => (data.value?.websites ?? []).map((website) => {
@@ -82,7 +121,9 @@ const rows = computed(() => (data.value?.websites ?? []).map((website) => {
     health,
     errors: latest?.error ?? null,
     warnings: latest?.warning ?? null,
-    change: latest && previous ? totalIssues(latest) - totalIssues(previous) : null,
+    change: latest && previous
+      ? totalIssues(latest) - totalIssues(previous)
+      : null,
     lastAuditAt: website.lastAuditFinishedAt ?? website.lastCompletedRun?.finishedAt ?? null,
   };
 }));
@@ -109,8 +150,12 @@ const filteredRows = computed(() => {
 });
 
 const sortedRows = computed(() => {
-  const direction = sortDirection.value === "asc" ? 1 : -1;
-  const nullsLast = (value: number | null) => value ?? (direction === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+  const direction = sortDirection.value === "asc"
+    ? 1
+    : -1;
+  const nullsLast = (value: number | null) => value ?? (direction === 1
+    ? Number.POSITIVE_INFINITY
+    : Number.NEGATIVE_INFINITY);
 
   return [...filteredRows.value].sort((left, right) => {
     let result = 0;
@@ -131,7 +176,11 @@ const sortedRows = computed(() => {
         result = nullsLast(left.change) - nullsLast(right.change);
         break;
       case "lastAudit":
-        result = nullsLast(left.lastAuditAt ? new Date(left.lastAuditAt).getTime() : null) - nullsLast(right.lastAuditAt ? new Date(right.lastAuditAt).getTime() : null);
+        result = nullsLast(left.lastAuditAt
+          ? new Date(left.lastAuditAt).getTime()
+          : null) - nullsLast(right.lastAuditAt
+          ? new Date(right.lastAuditAt).getTime()
+          : null);
         break;
     }
     return result * direction || left.name.localeCompare(right.name);
@@ -141,15 +190,32 @@ const sortedRows = computed(() => {
 const columns: Array<{ key: SortKey; label: string; align?: "end"; defaultDirection: "asc" | "desc" }> = [
   { key: "name", label: "Website", defaultDirection: "asc" },
   { key: "health", label: "Status", defaultDirection: "asc" },
-  { key: "errors", label: "Errors", align: "end", defaultDirection: "desc" },
-  { key: "warnings", label: "Warnings", align: "end", defaultDirection: "desc" },
-  { key: "change", label: "Change", align: "end", defaultDirection: "desc" },
+  {
+    key: "errors",
+    label: "Errors",
+    align: "end",
+    defaultDirection: "desc",
+  },
+  {
+    key: "warnings",
+    label: "Warnings",
+    align: "end",
+    defaultDirection: "desc",
+  },
+  {
+    key: "change",
+    label: "Change",
+    align: "end",
+    defaultDirection: "desc",
+  },
   { key: "lastAudit", label: "Last audit", defaultDirection: "desc" },
 ];
 
 function toggleSort(key: SortKey) {
   if (sortKey.value === key) {
-    sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
+    sortDirection.value = sortDirection.value === "asc"
+      ? "desc"
+      : "asc";
     return;
   }
   sortKey.value = key;
@@ -165,7 +231,9 @@ const notice = ref<{ tone: "success" | "error" | "neutral"; message: string; aud
 const pendingRows = ref<string[]>([]);
 
 function setPending(id: string, pending: boolean) {
-  pendingRows.value = pending ? [...pendingRows.value, id] : pendingRows.value.filter(value => value !== id);
+  pendingRows.value = pending
+    ? [...pendingRows.value, id]
+    : pendingRows.value.filter(value => value !== id);
 }
 
 async function runAudit(row: { id: string; name: string }) {
@@ -178,7 +246,14 @@ async function runAudit(row: { id: string; name: string }) {
   catch (error) {
     const message = getErrorMessage(error, `Couldn't start an audit for ${row.name}.`);
     const activeAuditId = (error as { data?: { data?: { auditRunId?: string } } }).data?.data?.auditRunId;
-    notice.value = { tone: "error", message, auditId: activeAuditId, settingsFor: message.includes("crawl rules") ? row.id : undefined };
+    notice.value = {
+      tone: "error",
+      message,
+      auditId: activeAuditId,
+      settingsFor: message.includes("crawl rules")
+        ? row.id
+        : undefined,
+    };
   }
   finally {
     setPending(row.id, false);
@@ -188,14 +263,26 @@ async function runAudit(row: { id: string; name: string }) {
 async function setArchived(row: { id: string; name: string }, archived: boolean, fromUndo = false) {
   setPending(row.id, true);
   try {
-    await $fetch(`/api/websites/${row.id}`, { method: "PATCH", body: { isActive: !archived } });
+    await $fetch(`/api/websites/${row.id}`, {
+      method: "PATCH",
+      body: { isActive: !archived },
+    });
     notice.value = archived
-      ? { tone: "neutral", message: `${row.name} archived. Its audit history is kept.`, undoArchive: { id: row.id, name: row.name } }
-      : fromUndo ? null : { tone: "success", message: `${row.name} restored.` };
+      ? {
+          tone: "neutral",
+          message: `${row.name} archived. Its audit history is kept.`,
+          undoArchive: { id: row.id, name: row.name },
+        }
+      : fromUndo
+        ? null
+        : { tone: "success", message: `${row.name} restored.` };
     await refresh();
   }
   catch (error) {
-    notice.value = { tone: "error", message: getErrorMessage(error, `Couldn't update ${row.name}.`) };
+    notice.value = {
+      tone: "error",
+      message: getErrorMessage(error, `Couldn't update ${row.name}.`),
+    };
   }
   finally {
     setPending(row.id, false);
@@ -211,7 +298,10 @@ watch(rows, (current) => {
   if (!changed.length) {
     return;
   }
-  updatedRows.value = [...updatedRows.value.filter(id => !changed.includes(id)), ...changed];
+  updatedRows.value = [
+    ...updatedRows.value.filter(id => !changed.includes(id)),
+    ...changed,
+  ];
   setTimeout(() => {
     updatedRows.value = updatedRows.value.filter(id => !changed.includes(id));
   }, 1700);

@@ -19,7 +19,10 @@ export function runStatusMeta(status: string | null | undefined): { label: strin
   if (!status) {
     return { label: "Not audited", tone: "neutral" };
   }
-  return runStatusLabels[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" };
+  return runStatusLabels[status] ?? {
+    label: status.replaceAll("_", " "),
+    tone: "neutral",
+  };
 }
 
 export function isActiveRunStatus(status: string | null | undefined) {
@@ -62,15 +65,32 @@ export function deriveSiteHealth(site: {
   if (counts.error > 0) {
     return "errors";
   }
-  return counts.warning > 0 ? "warnings" : "clean";
+  return counts.warning > 0
+    ? "warnings"
+    : "clean";
 }
 
 export const severityOrder = ["error", "warning", "info"] as const;
 
 export const severityMeta: Record<string, { label: string; plural: string; tone: Tone; rank: number }> = {
-  error: { label: "Error", plural: "Errors", tone: "error", rank: 0 },
-  warning: { label: "Warning", plural: "Warnings", tone: "warning", rank: 1 },
-  info: { label: "Info", plural: "Info", tone: "neutral", rank: 2 },
+  error: {
+    label: "Error",
+    plural: "Errors",
+    tone: "error",
+    rank: 0,
+  },
+  warning: {
+    label: "Warning",
+    plural: "Warnings",
+    tone: "warning",
+    rank: 1,
+  },
+  info: {
+    label: "Info",
+    plural: "Info",
+    tone: "neutral",
+    rank: 2,
+  },
 };
 
 export const categoryLabels: Record<string, string> = {
@@ -106,5 +126,7 @@ export function formatHttpStatus(status: number | null | undefined) {
     return "No response";
   }
   const text = httpStatusText[status];
-  return text ? `${status} ${text}` : String(status);
+  return text
+    ? `${status} ${text}`
+    : String(status);
 }
