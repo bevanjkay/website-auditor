@@ -37,8 +37,18 @@ describe("compareIssueSets", () => {
   });
 
   it("keys duplicate titles by the shared title rather than the page count", () => {
-    expect(issueComparisonKey(issue({ code: "duplicate_title", pageUrl: null, message: "shared by 2 pages", evidenceJson: { title: "Home" } })))
-      .toBe(issueComparisonKey(issue({ code: "duplicate_title", pageUrl: null, message: "shared by 3 pages", evidenceJson: { title: "Home" } })));
+    expect(issueComparisonKey(issue({
+      code: "duplicate_title",
+      pageUrl: null,
+      message: "shared by 2 pages",
+      evidenceJson: { title: "Home" },
+    })))
+      .toBe(issueComparisonKey(issue({
+        code: "duplicate_title",
+        pageUrl: null,
+        message: "shared by 3 pages",
+        evidenceJson: { title: "Home" },
+      })));
   });
 
   it("reports issues new in the current run and issues fixed since the previous run", () => {
@@ -48,7 +58,9 @@ describe("compareIssueSets", () => {
 
     const result = compareIssueSets([kept, added], [kept, fixed]);
 
-    expect([...result.newKeys]).toEqual([issueComparisonKey(added)]);
+    expect([...result.newKeys]).toEqual([
+      issueComparisonKey(added),
+    ]);
     expect(result.fixed).toEqual([fixed]);
   });
 });
@@ -67,14 +79,18 @@ describe("link ignores", () => {
   });
 
   it("matches a domain rule against the domain and its subdomains only", () => {
-    const rules = [{ kind: "domain" as const, value: "linkedin.com" }];
+    const rules = [
+      { kind: "domain" as const, value: "linkedin.com" },
+    ];
     expect(isLinkIgnored("https://www.linkedin.com/company/acme", rules)).toBe(true);
     expect(isLinkIgnored("https://linkedin.com/", rules)).toBe(true);
     expect(isLinkIgnored("https://notlinkedin.com/", rules)).toBe(false);
   });
 
   it("matches a URL rule regardless of a trailing slash or fragment", () => {
-    const rules = [{ kind: "url" as const, value: "https://example.com/old-page/" }];
+    const rules = [
+      { kind: "url" as const, value: "https://example.com/old-page/" },
+    ];
     expect(isLinkIgnored("https://example.com/old-page", rules)).toBe(true);
     expect(isLinkIgnored("https://example.com/old-page/#top", rules)).toBe(true);
     expect(isLinkIgnored("https://example.com/old-page/2", rules)).toBe(false);
@@ -83,14 +99,30 @@ describe("link ignores", () => {
 
 describe("aPI token input", () => {
   it("dedupes scopes and accepts tokens that never expire", () => {
-    expect(createApiTokenSchema.parse({ name: " CI ", scopes: ["read", "read", "audit:run"], expiresInDays: null }))
-      .toEqual({ name: "CI", scopes: ["read", "audit:run"], expiresInDays: null });
+    expect(createApiTokenSchema.parse({
+      name: " CI ",
+      scopes: ["read", "read", "audit:run"],
+      expiresInDays: null,
+    }))
+      .toEqual({
+        name: "CI",
+        scopes: ["read", "audit:run"],
+        expiresInDays: null,
+      });
   });
 
   it("rejects unknown scopes, empty scopes and unsupported expiries", () => {
-    expect(createApiTokenSchema.safeParse({ name: "CI", scopes: ["admin"], expiresInDays: 90 }).success).toBe(false);
+    expect(createApiTokenSchema.safeParse({
+      name: "CI",
+      scopes: ["admin"],
+      expiresInDays: 90,
+    }).success).toBe(false);
     expect(createApiTokenSchema.safeParse({ name: "CI", scopes: [], expiresInDays: 90 }).success).toBe(false);
-    expect(createApiTokenSchema.safeParse({ name: "CI", scopes: ["read"], expiresInDays: 7 }).success).toBe(false);
+    expect(createApiTokenSchema.safeParse({
+      name: "CI",
+      scopes: ["read"],
+      expiresInDays: 7,
+    }).success).toBe(false);
   });
 
   it("keeps website management to administrators", () => {
@@ -110,8 +142,13 @@ describe("failed resources", () => {
   });
 
   it("is an error only when the page's own host fails", () => {
-    expect(brokenResourceFields("https://site.test/", [script("https://cdn.other.test/a.js")]).severity).toBe("warning");
-    expect(brokenResourceFields("https://site.test/", [script("https://cdn.other.test/a.js"), script("https://site.test/app.js", 404)])).toMatchObject({
+    expect(brokenResourceFields("https://site.test/", [
+      script("https://cdn.other.test/a.js"),
+    ]).severity).toBe("warning");
+    expect(brokenResourceFields("https://site.test/", [
+      script("https://cdn.other.test/a.js"),
+      script("https://site.test/app.js", 404),
+    ])).toMatchObject({
       severity: "error",
       message: "2 resources failed to load: https://cdn.other.test/a.js (502), https://site.test/app.js (404)",
     });
@@ -120,16 +157,40 @@ describe("failed resources", () => {
   it("drops ignored resources and rebuilds what's left", () => {
     const own = script("https://site.test/app.js", 404);
     const embed = script("https://embeds.fluro.test/chunk.js");
-    const [kept] = withoutIgnoredResources([issue([own, embed])], [{ kind: "domain", value: "fluro.test" }]);
+    const [kept] = withoutIgnoredResources([
+      issue([own, embed]),
+    ], [
+      { kind: "domain", value: "fluro.test" },
+    ]);
 
-    expect(kept).toMatchObject({ severity: "error", message: "1 resource failed to load: https://site.test/app.js (404)", evidence: { resources: [own] } });
-    expect(withoutIgnoredResources([issue([embed])], [{ kind: "url", value: "https://embeds.fluro.test/chunk.js" }])).toEqual([]);
+    expect(kept).toMatchObject({
+      severity: "error",
+      message: "1 resource failed to load: https://site.test/app.js (404)",
+      evidence: {
+        resources: [own],
+      },
+    });
+    expect(withoutIgnoredResources([
+      issue([embed]),
+    ], [
+      { kind: "url", value: "https://embeds.fluro.test/chunk.js" },
+    ])).toEqual([]);
   });
 
   it("leaves other issues and unmatched resources alone", () => {
-    const untouched = issue([script("https://cdn.other.test/a.js")]);
-    const typo = { category: "typo" as const, code: "possible_typos", severity: "warning" as const, title: "Typos", message: "teh" };
-    expect(withoutIgnoredResources([untouched, typo], [{ kind: "domain", value: "fluro.test" }])).toEqual([untouched, typo]);
+    const untouched = issue([
+      script("https://cdn.other.test/a.js"),
+    ]);
+    const typo = {
+      category: "typo" as const,
+      code: "possible_typos",
+      severity: "warning" as const,
+      title: "Typos",
+      message: "teh",
+    };
+    expect(withoutIgnoredResources([untouched, typo], [
+      { kind: "domain", value: "fluro.test" },
+    ])).toEqual([untouched, typo]);
   });
 });
 

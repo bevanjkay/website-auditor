@@ -30,7 +30,9 @@ const expiryOptions = [
 const { user: currentUser } = useSessionState();
 const isAdmin = computed(() => currentUser.value?.role === "admin");
 const grantableOptions = computed(() => {
-  const allowed = currentUser.value ? apiTokenScopesForRole(currentUser.value.role) : [];
+  const allowed = currentUser.value
+    ? apiTokenScopesForRole(currentUser.value.role)
+    : [];
   return apiTokenScopeOptions.filter(option => allowed.includes(option.scope));
 });
 const origin = useRequestURL().origin;
@@ -50,7 +52,9 @@ function tokenStatus(token: TokenRow): { label: string; tone: Tone } {
   return { label: "Active", tone: "success" };
 }
 
-const tokens = computed(() => [...(data.value?.tokens ?? [])].sort((left, right) =>
+const tokens = computed(() => [
+  ...(data.value?.tokens ?? []),
+].sort((left, right) =>
   Number(tokenStatus(right).label === "Active") - Number(tokenStatus(left).label === "Active")));
 const activeCount = computed(() => tokens.value.filter(token => tokenStatus(token).label === "Active").length);
 
@@ -76,7 +80,10 @@ async function createToken() {
   try {
     const response = await $fetch<{ token: string; apiToken: TokenRow }>("/api/tokens", {
       method: "POST",
-      body: { ...form, name: form.name.trim() },
+      body: {
+        ...form,
+        name: form.name.trim(),
+      },
     });
     created.value = { name: response.apiToken.name, token: response.token };
     copyState.value = "idle";
@@ -122,7 +129,10 @@ async function revoke(token: TokenRow) {
     await refresh();
   }
   catch (error) {
-    notice.value = { tone: "error", message: getErrorMessage(error, `Couldn't revoke ${token.name}.`) };
+    notice.value = {
+      tone: "error",
+      message: getErrorMessage(error, `Couldn't revoke ${token.name}.`),
+    };
   }
   finally {
     pendingTokenId.value = null;

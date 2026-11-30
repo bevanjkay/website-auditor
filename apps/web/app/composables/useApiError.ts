@@ -18,7 +18,10 @@ export function getErrorMessage(error: unknown, fallback: string): string {
   const formErrors = shape.data?.data?.formErrors ?? [];
 
   if (fieldErrors.length || formErrors.length) {
-    return [...formErrors, ...fieldErrors].join(" ");
+    return [
+      ...formErrors,
+      ...fieldErrors,
+    ].join(" ");
   }
 
   if (shape.statusCode === 401) {

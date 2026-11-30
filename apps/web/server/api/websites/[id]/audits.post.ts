@@ -12,7 +12,11 @@ defineRouteMeta({
     tags: ["Audits"],
     summary: "Start an audit",
     description: "Queues an audit with the website's saved settings and returns `{ auditRun }` straight away. Poll `GET /api/audits/{id}` until `status` is no longer `queued` or `running`. Responds 409 with `data.auditRunId` while another audit for the website is queued or running.",
-    security: [{ bearerAuth: ["audit:run"] }],
+    security: [
+      {
+        bearerAuth: ["audit:run"],
+      },
+    ],
   },
 });
 
@@ -82,7 +86,9 @@ export default defineEventHandler(async (event) => {
     lighthouseTargets,
     linkIgnores,
   }).catch((error: unknown) => {
-    throw error instanceof ActiveAuditRunError ? activeAuditConflict(error.auditRunId) : error;
+    throw error instanceof ActiveAuditRunError
+      ? activeAuditConflict(error.auditRunId)
+      : error;
   });
 
   await getAuditQueue().add(run.id, {

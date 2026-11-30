@@ -12,7 +12,9 @@ export default defineNuxtConfig({
     viewTransition: true,
     head: {
       htmlAttrs: { lang: "en" },
-      titleTemplate: title => title ? `${title} · Website Auditor` : "Website Auditor",
+      titleTemplate: title => title
+        ? `${title} · Website Auditor`
+        : "Website Auditor",
       meta: [
         { name: "color-scheme", content: "light dark" },
       ],

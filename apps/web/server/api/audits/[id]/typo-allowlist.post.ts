@@ -11,7 +11,11 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "Allow a typo word",
     description: "Adds the word to the website's typo allowlist and drops matching typo issues from this audit. Returns `{ word, typoAllowlist }`.",
-    security: [{ bearerAuth: ["websites:write"] }],
+    security: [
+      {
+        bearerAuth: ["websites:write"],
+      },
+    ],
     requestBody: {
       required: true,
       content: {

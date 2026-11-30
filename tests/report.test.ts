@@ -41,8 +41,20 @@ function input(overrides: Partial<AuditReportInput> = {}): AuditReportInput {
 describe("groupIssues", () => {
   it("splits broken links by target type and names each group after it", () => {
     const groups = groupIssues([
-      issue({ code: "broken_link", severity: "error", category: "broken_link", title: "Broken link detected", evidenceJson: { targetType: "internal" } }),
-      issue({ code: "broken_link", severity: "warning", category: "broken_link", title: "Broken link detected", evidenceJson: { targetType: "external" } }),
+      issue({
+        code: "broken_link",
+        severity: "error",
+        category: "broken_link",
+        title: "Broken link detected",
+        evidenceJson: { targetType: "internal" },
+      }),
+      issue({
+        code: "broken_link",
+        severity: "warning",
+        category: "broken_link",
+        title: "Broken link detected",
+        evidenceJson: { targetType: "external" },
+      }),
     ]);
 
     expect(groups.map(group => group.title)).toEqual(["Broken internal link", "Broken external link"]);
@@ -54,17 +66,30 @@ describe("groupIssues", () => {
       issue({ code: "missing_h1", severity: "warning", title: "Missing H1" }),
       issue({ code: "missing_meta_description" }),
       issue({ code: "missing_meta_description" }),
-      issue({ code: "mixed_content", severity: "error", category: "security", title: "Mixed content" }),
+      issue({
+        code: "mixed_content",
+        severity: "error",
+        category: "security",
+        title: "Mixed content",
+      }),
     ]);
 
-    expect(groups.map(group => group.code)).toEqual(["mixed_content", "missing_meta_description", "missing_h1", "missing_structured_data"]);
+    expect(groups.map(group => group.code)).toEqual([
+      "mixed_content",
+      "missing_meta_description",
+      "missing_h1",
+      "missing_structured_data",
+    ]);
   });
 });
 
 describe("buildAuditMarkdown", () => {
   it("leads with the site, run details and a severity summary", () => {
     const markdown = buildAuditMarkdown(input({
-      issues: [issue({ severity: "error", code: "mixed_content", title: "Mixed content" }), issue({})],
+      issues: [
+        issue({ severity: "error", code: "mixed_content", title: "Mixed content" }),
+        issue({}),
+      ],
     }));
 
     expect(markdown).toContain("# Website audit: Example Church");
@@ -80,9 +105,15 @@ describe("buildAuditMarkdown", () => {
     const markdown = buildAuditMarkdown(input({
       issues: [added],
       comparison: {
-        previousRun: { startedAt: "2026-09-26T11:30:00.000Z", finishedAt: "2026-09-26T11:38:00.000Z", severityCounts: { error: 2, warning: 0, info: 0 } },
+        previousRun: {
+          startedAt: "2026-09-26T11:30:00.000Z",
+          finishedAt: "2026-09-26T11:38:00.000Z",
+          severityCounts: { error: 2, warning: 0, info: 0 },
+        },
         newIssueIds: [added.id],
-        fixedIssues: [issue({ code: "noindex", title: "Page marked as noindex", pageUrl: "https://example.com/old/" })],
+        fixedIssues: [
+          issue({ code: "noindex", title: "Page marked as noindex", pageUrl: "https://example.com/old/" }),
+        ],
       },
     }));
 
@@ -95,13 +126,22 @@ describe("buildAuditMarkdown", () => {
 
   it("lists typo words with suggestions so they can be fixed or allowed", () => {
     const markdown = buildAuditMarkdown(input({
-      issues: [issue({
-        code: "possible_typos",
-        severity: "info",
-        category: "typo",
-        title: "Possible typos detected",
-        evidenceJson: { words: [{ word: "registraton", suggestions: ["registration"] }] },
-      })],
+      issues: [
+        issue({
+          code: "possible_typos",
+          severity: "info",
+          category: "typo",
+          title: "Possible typos detected",
+          evidenceJson: {
+            words: [
+              {
+                word: "registraton",
+                suggestions: ["registration"],
+              },
+            ],
+          },
+        }),
+      ],
     }));
 
     expect(markdown).toContain("registraton → registration");
@@ -118,8 +158,20 @@ describe("buildAuditMarkdown", () => {
   it("groups broken links by target with the pages that link to them", () => {
     const markdown = buildAuditMarkdown(input({
       brokenLinks: [
-        { targetUrl: "https://example.com/gone/", targetType: "internal", httpStatus: 404, sourceUrl: "https://example.com/", anchorText: "Old page" },
-        { targetUrl: "https://example.com/gone/", targetType: "internal", httpStatus: 404, sourceUrl: "https://example.com/news/", anchorText: null },
+        {
+          targetUrl: "https://example.com/gone/",
+          targetType: "internal",
+          httpStatus: 404,
+          sourceUrl: "https://example.com/",
+          anchorText: "Old page",
+        },
+        {
+          targetUrl: "https://example.com/gone/",
+          targetType: "internal",
+          httpStatus: 404,
+          sourceUrl: "https://example.com/news/",
+          anchorText: null,
+        },
       ],
     }));
 

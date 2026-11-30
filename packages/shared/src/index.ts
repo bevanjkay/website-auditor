@@ -6,14 +6,28 @@ export * from "./report.js";
 export const userRoles = ["admin", "user"] as const;
 export type UserRole = (typeof userRoles)[number];
 
-export const auditRunStatuses = ["queued", "running", "cancelled", "completed", "completed_with_limits", "failed"] as const;
+export const auditRunStatuses = [
+  "queued",
+  "running",
+  "cancelled",
+  "completed",
+  "completed_with_limits",
+  "failed",
+] as const;
 export type AuditRunStatus = (typeof auditRunStatuses)[number];
 export const auditQueueName = "audit-site";
 
 export const issueSeverities = ["info", "warning", "error"] as const;
 export type IssueSeverity = (typeof issueSeverities)[number];
 
-export const issueCategories = ["crawl", "broken_link", "typo", "seo", "security", "health"] as const;
+export const issueCategories = [
+  "crawl",
+  "broken_link",
+  "typo",
+  "seo",
+  "security",
+  "health",
+] as const;
 export type IssueCategory = (typeof issueCategories)[number];
 
 export const crawlRuleMatchers = ["glob", "exact", "prefix"] as const;
@@ -70,12 +84,17 @@ export function parseLinkIgnore(input: string): LinkIgnore | null {
   }
 
   try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    const url = new URL(/^https?:\/\//i.test(value)
+      ? value
+      : `https://${value}`);
     if (!domainPattern.test(url.hostname)) {
       return null;
     }
     url.hash = "";
-    return { kind: "url", value: url.toString() };
+    return {
+      kind: "url",
+      value: url.toString(),
+    };
   }
   catch {
     return null;
@@ -127,7 +146,9 @@ const failedResourcesSchema = z.array(z.object({
 })).catch([]);
 
 export function failedResourcesFromEvidence(evidence: unknown): FailedResource[] {
-  const resources = evidence && typeof evidence === "object" ? (evidence as { resources?: unknown }).resources : undefined;
+  const resources = evidence && typeof evidence === "object"
+    ? (evidence as { resources?: unknown }).resources
+    : undefined;
   return failedResourcesSchema.parse(resources ?? []);
 }
 
@@ -145,9 +166,17 @@ export function brokenResourceFields(pageUrl: string, resources: FailedResource[
   const pageHost = hostOf(pageUrl);
   const examples = resources.slice(0, 3).map(resource => `${resource.url} (${resource.status ?? "no response"})`).join(", ");
   return {
-    severity: resources.some(resource => hostOf(resource.url, pageUrl) === pageHost) ? "error" : "warning",
-    message: `${resources.length} ${resources.length === 1 ? "resource" : "resources"} failed to load: ${examples}${resources.length > 3 ? ", …" : ""}`,
-    evidence: { resources: resources.slice(0, 20) },
+    severity: resources.some(resource => hostOf(resource.url, pageUrl) === pageHost)
+      ? "error"
+      : "warning",
+    message: `${resources.length} ${resources.length === 1
+      ? "resource"
+      : "resources"} failed to load: ${examples}${resources.length > 3
+      ? ", …"
+      : ""}`,
+    evidence: {
+      resources: resources.slice(0, 20),
+    },
   };
 }
 
@@ -165,7 +194,14 @@ export function withoutIgnoredResources(issues: AuditIssueRecord[], ignores: Lin
     if (remaining.length === resources.length) {
       return [issue];
     }
-    return remaining.length ? [{ ...issue, ...brokenResourceFields(issue.pageUrl, remaining) }] : [];
+    return remaining.length
+      ? [
+          {
+            ...issue,
+            ...brokenResourceFields(issue.pageUrl, remaining),
+          },
+        ]
+      : [];
   });
 }
 
@@ -216,7 +252,9 @@ export const apiTokenExpiryDays = [30, 90, 365] as const;
 
 // The worker fetches whatever URL a website points at, so only admins can hand that reach to a token.
 export function apiTokenScopesForRole(role: UserRole): readonly ApiTokenScope[] {
-  return role === "admin" ? apiTokenScopes : ["read", "audit:run"];
+  return role === "admin"
+    ? apiTokenScopes
+    : ["read", "audit:run"];
 }
 
 export const mcpSettingsSchema = z.object({
@@ -225,7 +263,9 @@ export const mcpSettingsSchema = z.object({
 
 export const createApiTokenSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  scopes: apiTokenScopesSchema.min(1).transform(scopes => [...new Set(scopes)]),
+  scopes: apiTokenScopesSchema.min(1).transform(scopes => [
+    ...new Set(scopes),
+  ]),
   expiresInDays: z.literal(apiTokenExpiryDays).nullable(),
 });
 
@@ -254,7 +294,12 @@ export const summarySchema = z.object({
       speedIndexMs: z.number().nullable().optional(),
       findings: z.array(z.object({
         id: z.string().min(1),
-        category: z.enum(["performance", "accessibility", "best-practices", "seo"]),
+        category: z.enum([
+          "performance",
+          "accessibility",
+          "best-practices",
+          "seo",
+        ]),
         title: z.string().min(1),
         description: z.string().nullable().optional(),
         score: z.number().nullable().optional(),
@@ -413,7 +458,9 @@ export function normalizeWebsiteUrl(input: string): { baseUrl: string; normalize
   if (/^[a-z]+:\/\//i.test(value) && !/^https?:\/\//i.test(value)) {
     throw new Error("Only http and https websites are supported.");
   }
-  const prefixed = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  const prefixed = /^https?:\/\//i.test(value)
+    ? value
+    : `https://${value}`;
   const url = new URL(prefixed);
 
   if (!["http:", "https:"].includes(url.protocol)) {

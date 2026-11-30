@@ -86,11 +86,18 @@ const {
 } = useLazyAsyncData<DiscoveryResponse | null>(
   () => `website-discovery-${websiteId.value}`,
   () => $fetch(`/api/websites/${websiteId.value}/discovery`),
-  { default: () => null, server: false },
+  {
+    default: () => null,
+    server: false,
+  },
 );
 
 const website = computed(() => websiteData.value?.website ?? null);
-useHead(() => ({ title: website.value ? `Crawl settings · ${website.value.name}` : "Crawl settings" }));
+useHead(() => ({
+  title: website.value
+    ? `Crawl settings · ${website.value.name}`
+    : "Crawl settings",
+}));
 
 interface SettingsDraft {
   name: string;
@@ -106,8 +113,12 @@ function draftFromWebsite(source: WebsiteDetailResponse["website"] | undefined):
   return {
     name: source?.name ?? "",
     typoLanguage: source?.typoLanguage ?? "en",
-    lighthouseTargets: [...(source?.lighthouseTargetsJson ?? [])],
-    typoAllowlist: [...(source?.typoAllowlistJson ?? [])],
+    lighthouseTargets: [
+      ...(source?.lighthouseTargetsJson ?? []),
+    ],
+    typoAllowlist: [
+      ...(source?.typoAllowlistJson ?? []),
+    ],
     linkIgnores: (source?.linkIgnoresJson ?? []).map(rule => ({ ...rule })),
     allow: (source?.crawlRulesJson.allow ?? []).map(rule => ({ ...rule })),
     deny: (source?.crawlRulesJson.deny ?? []).map(rule => ({ ...rule })),
@@ -119,15 +130,23 @@ const savedSnapshot = ref("");
 
 function normalise(value: SettingsDraft) {
   const rules = (rows: CrawlRuleRow[]) => rows
-    .map(rule => ({ matcher: rule.matcher, pattern: rule.pattern.trim() }))
+    .map(rule => ({
+      matcher: rule.matcher,
+      pattern: rule.pattern.trim(),
+    }))
     .filter(rule => rule.pattern);
   return {
     name: value.name.trim(),
     typoLanguage: value.typoLanguage,
-    lighthouseTargets: [...new Set(value.lighthouseTargets.map(target => target.trim()).filter(Boolean))],
+    lighthouseTargets: [
+      ...new Set(value.lighthouseTargets.map(target => target.trim()).filter(Boolean)),
+    ],
     typoAllowlist: [...value.typoAllowlist],
     linkIgnores: value.linkIgnores.map(rule => ({ kind: rule.kind, value: rule.value })),
-    crawlRules: { allow: rules(value.allow), deny: rules(value.deny) },
+    crawlRules: {
+      allow: rules(value.allow),
+      deny: rules(value.deny),
+    },
   };
 }
 
@@ -139,7 +158,9 @@ function resetDraft() {
 watch(() => websiteData.value?.website, resetDraft, { immediate: true });
 
 const isDirty = computed(() => savedSnapshot.value !== "" && JSON.stringify(normalise(draft)) !== savedSnapshot.value);
-const nameError = computed(() => (draft.name.trim() ? "" : "Enter a name."));
+const nameError = computed(() => (draft.name.trim()
+  ? ""
+  : "Enter a name."));
 
 const savePending = ref(false);
 const saveError = ref("");
@@ -229,7 +250,9 @@ const suggestions = computed(() => [
 
 const lighthouseOptions = computed(() => {
   const selected = new Set(draft.lighthouseTargets);
-  return [...new Set(includedEntries.value.map(entry => entry.url))]
+  return [
+    ...new Set(includedEntries.value.map(entry => entry.url)),
+  ]
     .filter(url => url !== website.value?.baseUrl && !selected.has(url))
     .sort((left, right) => left.localeCompare(right));
 });
@@ -286,7 +309,9 @@ function describeRule(rule: DiscoveryEntryRow["matchedRule"]) {
   if (!rule) {
     return "No allow rule matched";
   }
-  return `${rule.mode === "deny" ? "Denied" : "Allowed"} by ${rule.pattern}`;
+  return `${rule.mode === "deny"
+    ? "Denied"
+    : "Allowed"} by ${rule.pattern}`;
 }
 </script>
 

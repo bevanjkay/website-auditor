@@ -35,7 +35,11 @@ export function hashApiToken(token: string): string {
 
 export function generateApiToken() {
   const token = `wa_${randomBytes(32).toString("base64url")}`;
-  return { token, prefix: token.slice(0, 11), tokenHash: hashApiToken(token) };
+  return {
+    token,
+    prefix: token.slice(0, 11),
+    tokenHash: hashApiToken(token),
+  };
 }
 
 export function isApiTokenFormat(value: string): boolean {

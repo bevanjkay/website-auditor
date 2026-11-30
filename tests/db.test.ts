@@ -25,13 +25,20 @@ describe("chunkRowsForInsert", () => {
   });
 
   it("never produces an empty chunk even with absurd column counts", () => {
-    expect(chunkRowsForInsert([1, 2, 3], 1_000_000)).toEqual([[1], [2], [3]]);
+    expect(chunkRowsForInsert([1, 2, 3], 1_000_000)).toEqual([
+      [1],
+      [2],
+      [3],
+    ]);
   });
 });
 
 describe("brokenLinkTarget", () => {
   it("prefers the target recorded in evidence", () => {
-    expect(brokenLinkTarget({ message: "ignored", evidenceJson: { targetUrl: "https://a.test/x" } })).toBe("https://a.test/x");
+    expect(brokenLinkTarget({
+      message: "ignored",
+      evidenceJson: { targetUrl: "https://a.test/x" },
+    })).toBe("https://a.test/x");
   });
 
   it("falls back to the URL at the start of older messages", () => {

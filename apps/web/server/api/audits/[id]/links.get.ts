@@ -9,7 +9,11 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "List checked links",
     description: "Returns `{ links }`. Broken links have `isBroken: true`.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

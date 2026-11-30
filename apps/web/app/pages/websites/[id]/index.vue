@@ -40,7 +40,10 @@ const website = computed(() => websiteData.value?.website ?? null);
 useHead(() => ({ title: website.value?.name ?? "Website" }));
 
 async function refreshAll() {
-  await Promise.all([refreshWebsite(), refreshAudits()]);
+  await Promise.all([
+    refreshWebsite(),
+    refreshAudits(),
+  ]);
 }
 
 const { runPending, archivePending, actionError, runAudit, setArchived } = useWebsiteActions(websiteId, refreshAll);

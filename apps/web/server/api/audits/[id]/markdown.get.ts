@@ -12,10 +12,24 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "Export as Markdown",
     description: "Returns the report as `text/markdown`, including new and fixed issues when there is a previous audit.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
     parameters: [
-      { name: "id", in: "path", required: true, schema: { type: "string" } },
-      { name: "download", in: "query", description: "Send any value to receive the report as a file attachment.", schema: { type: "string" } },
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        schema: { type: "string" },
+      },
+      {
+        name: "download",
+        in: "query",
+        description: "Send any value to receive the report as a file attachment.",
+        schema: { type: "string" },
+      },
     ],
   },
 });

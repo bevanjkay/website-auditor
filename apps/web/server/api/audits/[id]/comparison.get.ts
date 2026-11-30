@@ -10,7 +10,11 @@ defineRouteMeta({
     tags: ["Audit results"],
     summary: "Compare with the previous audit",
     description: "Returns `{ previousRun, newIssueIds, fixedIssues }` against the website's previous completed audit. `previousRun` is null for a first audit.",
-    security: [{ bearerAuth: ["read"] }],
+    security: [
+      {
+        bearerAuth: ["read"],
+      },
+    ],
   },
 });
 

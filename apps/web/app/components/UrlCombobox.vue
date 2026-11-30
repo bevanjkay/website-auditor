@@ -27,16 +27,24 @@ const matches = computed(() => {
 
 const customCandidate = computed(() => {
   const candidate = query.value.trim();
-  return candidate && props.canAddCustom?.(candidate) ? candidate : null;
+  return candidate && props.canAddCustom?.(candidate)
+    ? candidate
+    : null;
 });
 
 const items = computed(() => [
   ...matches.value.map(url => ({ url, label: url })),
-  ...(customCandidate.value ? [{ url: customCandidate.value, label: `Add “${customCandidate.value}”` }] : []),
+  ...(customCandidate.value
+    ? [
+        { url: customCandidate.value, label: `Add “${customCandidate.value}”` },
+      ]
+    : []),
 ]);
 
 watch(items, () => {
-  activeIndex.value = items.value.length ? Math.min(Math.max(activeIndex.value, 0), items.value.length - 1) : -1;
+  activeIndex.value = items.value.length
+    ? Math.min(Math.max(activeIndex.value, 0), items.value.length - 1)
+    : -1;
 });
 
 function optionId(index: number) {
@@ -57,12 +65,16 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === "ArrowDown") {
     event.preventDefault();
     open.value = true;
-    activeIndex.value = items.value.length ? (activeIndex.value + 1) % items.value.length : -1;
+    activeIndex.value = items.value.length
+      ? (activeIndex.value + 1) % items.value.length
+      : -1;
   }
   else if (event.key === "ArrowUp") {
     event.preventDefault();
     open.value = true;
-    activeIndex.value = items.value.length ? (activeIndex.value - 1 + items.value.length) % items.value.length : -1;
+    activeIndex.value = items.value.length
+      ? (activeIndex.value - 1 + items.value.length) % items.value.length
+      : -1;
   }
   else if (event.key === "Enter") {
     if (open.value && activeIndex.value >= 0) {

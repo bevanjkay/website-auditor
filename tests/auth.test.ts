@@ -19,8 +19,15 @@ const validToken = `wa_${"a".repeat(43)}`;
 
 // The auth helpers only touch request and response headers, so a bare event is enough.
 function requestWith(headers: Record<string, string>, responseHeaders: Record<string, string> = {}) {
-  const res = { setHeader: (name: string, value: string) => void (responseHeaders[name] = value) };
-  return { node: { req: { headers }, res } } as unknown as Parameters<typeof requireUser>[0];
+  const res = {
+    setHeader: (name: string, value: string) => void (responseHeaders[name] = value),
+  };
+  return {
+    node: {
+      req: { headers },
+      res,
+    },
+  } as unknown as Parameters<typeof requireUser>[0];
 }
 
 function tokenFor(user: SessionUser, scopes: ApiTokenScope[]) {

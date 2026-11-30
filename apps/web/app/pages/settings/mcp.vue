@@ -26,14 +26,20 @@ const notice = ref<{ tone: "success" | "error"; message: string } | null>(null);
 async function setEnabled(enabled: boolean) {
   togglePending.value = true;
   try {
-    status.value = await $fetch<McpStatus>("/api/settings/mcp", { method: "PATCH", body: { enabled } });
+    status.value = await $fetch<McpStatus>("/api/settings/mcp", {
+      method: "PATCH",
+      body: { enabled },
+    });
     confirmTurnOff.value = false;
     notice.value = enabled
       ? { tone: "success", message: "The MCP server is on. Clients with an API token can connect now." }
       : { tone: "success", message: "The MCP server is off. Clients get an error on their next request." };
   }
   catch (error) {
-    notice.value = { tone: "error", message: getErrorMessage(error, "Couldn't change the MCP server setting.") };
+    notice.value = {
+      tone: "error",
+      message: getErrorMessage(error, "Couldn't change the MCP server setting."),
+    };
   }
   finally {
     togglePending.value = false;
@@ -55,7 +61,13 @@ const clients: Array<{ id: ClientId; label: string; snippetLabel: string; code: 
       mcpServers: {
         "website-auditor": {
           command: "npx",
-          args: ["-y", "mcp-remote", endpoint, "--header", `Authorization:\${AUTH_HEADER}`],
+          args: [
+            "-y",
+            "mcp-remote",
+            endpoint,
+            "--header",
+            `Authorization:\${AUTH_HEADER}`,
+          ],
           env: { AUTH_HEADER: "Bearer wa_…" },
         },
       },
@@ -80,7 +92,12 @@ const clients: Array<{ id: ClientId; label: string; snippetLabel: string; code: 
     snippetLabel: ".vscode/mcp.json",
     code: JSON.stringify({
       inputs: [
-        { type: "promptString", id: "website-auditor-token", description: "Website Auditor API token", password: true },
+        {
+          type: "promptString",
+          id: "website-auditor-token",
+          description: "Website Auditor API token",
+          password: true,
+        },
       ],
       servers: {
         "website-auditor": {
@@ -120,7 +137,9 @@ function onClientTabKeydown(event: KeyboardEvent, index: number) {
       ? (index - 1 + clients.length) % clients.length
       : event.key === "Home"
         ? 0
-        : event.key === "End" ? clients.length - 1 : null;
+        : event.key === "End"
+          ? clients.length - 1
+          : null;
   if (target !== null) {
     event.preventDefault();
     selectClient(clients[target]!.id);

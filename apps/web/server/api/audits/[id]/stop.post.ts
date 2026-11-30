@@ -15,7 +15,11 @@ defineRouteMeta({
     tags: ["Audits"],
     summary: "Stop an audit",
     description: "Stops a queued or running audit and returns `{ auditRun }`. Responds 409 once the audit has finished.",
-    security: [{ bearerAuth: ["audit:run"] }],
+    security: [
+      {
+        bearerAuth: ["audit:run"],
+      },
+    ],
   },
 });
 

@@ -126,18 +126,45 @@ const instructions = [
 ].join(" ");
 
 const readOnly = { readOnlyHint: true, openWorldHint: false };
-const clearsFindings = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
+const clearsFindings = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 
 const auditPath = (auditId: string, suffix = "") => `/api/audits/${encodeURIComponent(auditId)}${suffix}`;
 const websitePath = (websiteId: string, suffix = "") => `/api/websites/${encodeURIComponent(websiteId)}${suffix}`;
-const unique = (values: string[]) => [...new Set(values)];
+function unique(values: string[]) {
+  return [
+    ...new Set(values),
+  ];
+}
 
 function json(value: unknown, isError = false): CallToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(value) }], ...(isError ? { isError } : {}) };
+  return {
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(value),
+      },
+    ],
+    ...(isError
+      ? { isError }
+      : {}),
+  };
 }
 
 function failure(error: unknown): CallToolResult {
-  return { content: [{ type: "text", text: describeApiError(error) }], isError: true };
+  return {
+    content: [
+      {
+        type: "text",
+        text: describeApiError(error),
+      },
+    ],
+    isError: true,
+  };
 }
 
 async function respond(run: () => Promise<unknown>): Promise<CallToolResult> {
@@ -180,7 +207,9 @@ async function describeAudit(api: ApiCaller, auditId: string) {
     const progress = summary.progress;
     return {
       ...audit,
-      ...(run.cancelRequested ? { stopRequested: true } : {}),
+      ...(run.cancelRequested
+        ? { stopRequested: true }
+        : {}),
       progress: progress
         ? {
             stage: progress.stage,
@@ -188,7 +217,9 @@ async function describeAudit(api: ApiCaller, auditId: string) {
             linksChecked: progress.linksChecked,
             issuesFound: progress.issuesFound,
             pagesQueued: progress.queueSize,
-            currentUrl: progress.currentUrl ? truncate(progress.currentUrl) : undefined,
+            currentUrl: progress.currentUrl
+              ? truncate(progress.currentUrl)
+              : undefined,
           }
         : null,
       hint: "Still in progress. Check again in a minute or two.",
@@ -198,18 +229,29 @@ async function describeAudit(api: ApiCaller, auditId: string) {
   if (!completedStatuses.has(run.status)) {
     const { events } = await api<{ events: Array<{ level: string; message: string }> }>(auditPath(auditId, "/events"));
     const reason = events.find(event => event.level !== "info")?.message;
-    return { ...audit, ...(reason ? { reason: truncate(reason) } : {}) };
+    return {
+      ...audit,
+      ...(reason
+        ? {
+            reason: truncate(reason),
+          }
+        : {}),
+    };
   }
 
   const [{ issues }, comparison] = await Promise.all([
     api<{ issues: IssueRow[] }>(auditPath(auditId, "/issues")),
     api<Comparison>(auditPath(auditId, "/comparison")),
   ]);
-  const limit = summary.maxPagesReached ? "page" : summary.maxDepthReached ? "depth" : "crawl";
+  const limit = summary.maxPagesReached
+    ? "page"
+    : summary.maxDepthReached ? "depth" : "crawl";
 
   return {
     ...audit,
-    ...(run.status === "completed_with_limits" ? { note: `The audit reached its ${limit} limit, so some pages weren't audited.` } : {}),
+    ...(run.status === "completed_with_limits"
+      ? { note: `The audit reached its ${limit} limit, so some pages weren't audited.` }
+      : {}),
     pagesAudited: run.pageCount,
     summary: summary.auditSummary ?? null,
     issues: countIssues(issues),
@@ -236,13 +278,17 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
     annotations: readOnly,
   }, ({ includeArchived }) => respond(async () => {
     const { websites } = await api<{ websites: WebsiteRow[] }>("/api/websites");
-    const completed = (run: CompletedRunSummary | null) => run ? { id: run.id, finishedAt: run.finishedAt, issues: run.severityCounts } : null;
+    const completed = (run: CompletedRunSummary | null) => run
+      ? { id: run.id, finishedAt: run.finishedAt, issues: run.severityCounts }
+      : null;
     return {
       websites: websites.filter(website => includeArchived || website.isActive).map(website => ({
         id: website.id,
         name: website.name,
         baseUrl: website.baseUrl,
-        ...(website.isActive ? {} : { archived: true }),
+        ...(website.isActive
+          ? {}
+          : { archived: true }),
         latestAudit: website.lastAuditRunId
           ? { id: website.lastAuditRunId, status: website.lastAuditStatus, finishedAt: website.lastAuditFinishedAt }
           : null,
@@ -286,7 +332,10 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
     annotations: readOnly,
   }, ({ auditIds }) => respond(async () => ({
     audits: await mapWithConcurrency(unique(auditIds), batchConcurrency, auditId =>
-      describeAudit(api, auditId).catch(error => ({ auditId, error: describeApiError(error) }))),
+      describeAudit(api, auditId).catch(error => ({
+        auditId,
+        error: describeApiError(error),
+      }))),
   })));
 
   server.registerTool("list_issues", {
@@ -309,7 +358,9 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
     ]);
     const severities = new Set<string>(severity ?? []);
     const categories = new Set<string>(category ?? []);
-    const newIssueIds = comparison.previousRun ? new Set(comparison.newIssueIds) : null;
+    const newIssueIds = comparison.previousRun
+      ? new Set(comparison.newIssueIds)
+      : null;
     const matches = issues
       .filter(issue => (!severities.size || severities.has(issue.severity))
         && (!categories.size || categories.has(issue.category))
@@ -323,7 +374,9 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
     return {
       auditId,
       comparedWithAuditId: comparison.previousRun?.id ?? null,
-      ...(onlyNew && !newIssueIds ? { note: "There's no previous completed audit to compare with, so no issues count as new." } : {}),
+      ...(onlyNew && !newIssueIds
+        ? { note: "There's no previous completed audit to compare with, so no issues count as new." }
+        : {}),
       ...page,
       issues: items.map(issue => ({
         id: issue.id,
@@ -333,7 +386,11 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
         title: issue.title,
         message: truncate(issue.message),
         pageUrl: issue.pageUrl,
-        ...(newIssueIds ? { isNew: newIssueIds.has(issue.id) } : {}),
+        ...(newIssueIds
+          ? {
+              isNew: newIssueIds.has(issue.id),
+            }
+          : {}),
         evidence: compactEvidence(issue.evidenceJson),
       })),
     };
@@ -355,11 +412,16 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
       if (!link.isBroken) {
         continue;
       }
-      const target = targets.get(link.targetUrl) ?? { link, sources: new Map<string, string | null>() };
+      const target = targets.get(link.targetUrl) ?? {
+        link,
+        sources: new Map<string, string | null>(),
+      };
       target.sources.set(link.sourceUrl ?? "unknown page", link.anchorText);
       targets.set(link.targetUrl, target);
     }
-    const sorted = [...targets.values()].sort((left, right) =>
+    const sorted = [
+      ...targets.values(),
+    ].sort((left, right) =>
       right.sources.size - left.sources.size || left.link.targetUrl.localeCompare(right.link.targetUrl));
     const { items, ...page } = paginate(sorted, offset, limit);
 
@@ -371,9 +433,13 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
         httpStatus: link.httpStatus,
         type: link.targetType,
         linkedFrom: sources.size,
-        sources: [...sources.entries()].slice(0, 10).map(([pageUrl, anchorText]) => ({
+        sources: [
+          ...sources.entries(),
+        ].slice(0, 10).map(([pageUrl, anchorText]) => ({
           pageUrl,
-          anchorText: anchorText ? truncate(anchorText, 120) : null,
+          anchorText: anchorText
+            ? truncate(anchorText, 120)
+            : null,
         })),
       })),
     };
@@ -392,7 +458,11 @@ function registerReadTools(server: McpServer, api: ApiCaller) {
       const text = markdown.length > maxReportLength
         ? `${markdown.slice(0, maxReportLength)}\n\n…The report was cut short here. Use list_issues for the rest.`
         : markdown;
-      return { content: [{ type: "text", text }] };
+      return {
+        content: [
+          { type: "text", text },
+        ],
+      };
     }
     catch (error) {
       return failure(error);
@@ -407,7 +477,12 @@ function registerAuditTools(server: McpServer, api: ApiCaller) {
     inputSchema: z.object({
       websiteIds: z.array(z.string()).min(1).max(20).describe("Website ids from list_websites."),
     }),
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
   }, async ({ websiteIds }) => batchResult(await mapWithConcurrency(unique(websiteIds), batchConcurrency, async (websiteId) => {
     try {
       const { auditRun } = await api<{ auditRun: { id: string; status: string } }>(websitePath(websiteId, "/audits"), { method: "POST" });
@@ -415,7 +490,13 @@ function registerAuditTools(server: McpServer, api: ApiCaller) {
     }
     catch (error) {
       const { auditRunId } = apiErrorData(error);
-      return { websiteId, error: describeApiError(error), ...(typeof auditRunId === "string" ? { activeAuditId: auditRunId } : {}) };
+      return {
+        websiteId,
+        error: describeApiError(error),
+        ...(typeof auditRunId === "string"
+          ? { activeAuditId: auditRunId }
+          : {}),
+      };
     }
   })));
 
@@ -425,14 +506,28 @@ function registerAuditTools(server: McpServer, api: ApiCaller) {
     inputSchema: z.object({
       auditIds: z.array(z.string()).min(1).max(20).describe("Ids of queued or running audits."),
     }),
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   }, async ({ auditIds }) => batchResult(await mapWithConcurrency(unique(auditIds), batchConcurrency, async (auditId) => {
     try {
       const { auditRun } = await api<{ auditRun: { status: string; cancelRequested: boolean } }>(auditPath(auditId, "/stop"), { method: "POST" });
-      return { auditId, status: auditRun.status, ...(auditRun.cancelRequested ? { stopRequested: true } : {}) };
+      return {
+        auditId,
+        status: auditRun.status,
+        ...(auditRun.cancelRequested
+          ? { stopRequested: true }
+          : {}),
+      };
     }
     catch (error) {
-      return { auditId, error: describeApiError(error) };
+      return {
+        auditId,
+        error: describeApiError(error),
+      };
     }
   })));
 }
@@ -451,11 +546,17 @@ function registerWebsiteTools(server: McpServer, api: ApiCaller) {
     // One at a time: each request rewrites the website's allowlist, so parallel requests would drop words.
     for (const word of unique(words)) {
       try {
-        const response = await api<{ word: string }>(auditPath(auditId, "/typo-allowlist"), { method: "POST", body: { word } });
+        const response = await api<{ word: string }>(auditPath(auditId, "/typo-allowlist"), {
+          method: "POST",
+          body: { word },
+        });
         results.push({ word: response.word });
       }
       catch (error) {
-        results.push({ word, error: describeApiError(error) });
+        results.push({
+          word,
+          error: describeApiError(error),
+        });
       }
     }
     return batchResult(results, { auditId });
@@ -480,11 +581,17 @@ function registerWebsiteTools(server: McpServer, api: ApiCaller) {
         continue;
       }
       try {
-        await api(auditPath(auditId, "/link-ignores"), { method: "POST", body: { ...rule, scope } });
+        await api(auditPath(auditId, "/link-ignores"), {
+          method: "POST",
+          body: { ...rule, scope },
+        });
         results.push({ link, ignored: rule });
       }
       catch (error) {
-        results.push({ link, error: describeApiError(error) });
+        results.push({
+          link,
+          error: describeApiError(error),
+        });
       }
     }
     return batchResult(results, { auditId, scope });
