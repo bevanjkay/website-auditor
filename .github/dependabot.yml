@@ -23,6 +23,16 @@ updates:
       - dependency-name: typescript
         versions:
           - ">=7"
+      # Nuxt 4 still runs on h3 1, and the server routes import h3 directly.
+      # Move to h3 2 with Nuxt, by hand.
+      - dependency-name: h3
+        update-types:
+          - version-update:semver-major
+      # 13.6.0 pulls chromium-bidi builds published without provenance, which
+      # `trustPolicy: no-downgrade` refuses. Lift once that is settled.
+      - dependency-name: lighthouse
+        versions:
+          - ">=13.6.0"
     cooldown:
       default-days: 7
   - package-ecosystem: github-actions
