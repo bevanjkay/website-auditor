@@ -8,4 +8,8 @@ packages:
 
 overrides:
   chokidar: 5.0.0
+  fast-uri: ^3.1.9
   semver: 7.7.4
+  tar: ^8.2.3
+  ws@7: ^7.5.14
+  ws@8: ^8.23.4
